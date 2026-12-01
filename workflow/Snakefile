@@ -162,8 +162,10 @@ rule download_synapse:
             within=FILES,
             cols="syn_id",
         ),
+    # The env's own client, by full path: a 'synapse' earlier in PATH (e.g. a
+    # pip --user install in ~/.local/bin) would otherwise run instead
     shell:
-        "synapse get {params.syn_id} --downloadLocation resources/{wildcards.category} > {log:q} 2>&1"
+        '"$CONDA_PREFIX/bin/synapse" get {params.syn_id} --downloadLocation resources/{wildcards.category} > {log:q} 2>&1'
 
 
 # Samples of one region and diagnosis, one per donor (highest RIN)

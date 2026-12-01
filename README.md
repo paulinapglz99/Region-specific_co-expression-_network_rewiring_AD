@@ -29,7 +29,8 @@ Only the resources of the ARACNe-AP jobs may need adjusting to the machine:
 |---|---|---|
 | `aracne.bootstrap.threads` | 4 | you want fewer, larger bootstrap jobs |
 | `aracne.memory.bootstrap_gb` | 16 | a bootstrap fails with `OutOfMemoryError` (see its log) |
-| `aracne.memory.threshold_gb`, `consolidate_gb` | 8 | the same, for those steps |
+| `aracne.memory.threshold_gb` | 8 | the same, for that step |
+| `aracne.memory.consolidate_gb` | 40 | the same, for that step |
 
 Do not change the rest: it is the study design (the `prediction` block was registered before inferring any network, and the seeds make the subsamples reproducible). The memory and thread keys are only computing resources: changing them does not rerun finished networks.
 

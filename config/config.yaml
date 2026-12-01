@@ -111,4 +111,4 @@ aracne:
   memory: # GB per job
     threshold_gb: 8
     bootstrap_gb: 16
-    consolidate_gb: 8
+    consolidate_gb: 40 # 100 bootstraps of ~1M edges: peak heap ~15 GB measured on CBE (n = 65)
