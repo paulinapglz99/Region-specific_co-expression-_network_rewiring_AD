@@ -1,13 +1,17 @@
+# Panels have no titles: what each one shows goes in the figure legend
+# (docs/paper_design.md).
 # Figure 2 (analyses 4 and 5): the network finds genes that DE does not see.
 #   a. Rewired genes (top 10%) of each region: fraction that is DE ("rewired
 #      and DE") and not DE ("rewired only"), with the fraction expected by
-#      chance (stratified null) and the odds ratio with its BH-adjusted p
-#   b. GO terms enriched among the "rewired only" genes (top 5 per region)
+#      chance (stratified null), the odds ratio and * if its BH-adjusted p < 0.05
+#   b. GO terms enriched among the "rewired only" genes: top 3 per region,
+#      only regions with some term at q < max_adj_p; bars = -log10(q)
 #   c. Hubs: fraction of DE genes among shared, gained and lost hubs, observed
 #      vs expected (null with the same expression)
-# Figure S4 (robustness of analysis 4):
-#   a. Odds ratio rewired x DE with the top 5%, 10% and 20% as "rewired"
-#   b. Odds ratio of each AD replicate, next to the one of the mean (top 10%)
+# Panels d and e of supplementary figure S3 (robustness of analysis 4), saved
+# as ggplot objects for plot_figureS3.R:
+#   d. Odds ratio rewired x DE with the top 5%, 10% and 20% as "rewired"
+#   e. Odds ratio of each AD replicate, next to the one of the mean (top 10%)
 
 library(dplyr)
 library(tidyr)
@@ -37,7 +41,8 @@ hubs_tests <- vroom(snakemake@input[["hubs_tests"]], col_types = cols(region = "
   mutate(hub_type = factor(hub_type, levels = c("shared", "gained", "lost"), labels = c("Shared", "Gained in AD", "Lost in AD")))
 
 COL_GROUP <- c("rewired and DE" = NPG[["red"]], "rewired only" = NPG[["blue"]])
-p_label <- \(or, p) sprintf("OR %.2f\nq = %.2g", or, p)
+# Odds ratio, with * if q < 0.05
+p_label <- \(or, p) paste0(sprintf("%.2f", or), if_else(p < 0.05, "*", ""))
 
 
 # ---- a. Rewired genes: DE or not ---------------------------------------------
@@ -55,46 +60,48 @@ p_groups <- ggplot(bars, aes(x = region, y = fraction, fill = group)) +
   ) +
   geom_text(
     data = rewiring_tests, aes(x = region, y = 1, label = p_label(odds_ratio, p_adj)),
-    vjust = -0.2, size = PUB_LABEL_SIZE, lineheight = 0.9, inherit.aes = FALSE
+    vjust = -0.4, size = PUB_LABEL_SIZE, inherit.aes = FALSE
   ) +
   scale_fill_manual(values = COL_GROUP, breaks = names(COL_GROUP), name = NULL) +
-  scale_y_continuous(labels = scales::percent, expand = expansion(mult = c(0, 0.2)), breaks = seq(0, 1, 0.25)) +
+  scale_y_continuous(labels = scales::percent, expand = expansion(mult = c(0, 0.1)), breaks = seq(0, 1, 0.25)) +
   facet_grid(. ~ study, scales = "free_x", space = "free_x") +
-  labs(
-    title = "Rewired genes (top 10%): DE or not",
-    subtitle = "Black line: DE fraction expected by chance (same expression and degree)",
-    x = NULL, y = "Rewired genes"
-  ) +
-  theme_pub() +
-  theme(plot.subtitle = element_text(size = PUB_BASE_SIZE - 1, colour = INK_SECONDARY))
+  labs(x = NULL, y = "Rewired genes") +
+  theme_pub()
 
 
 # ---- b. GO terms of the "rewired only" genes --------------------------------
 
+# Top 3 terms of each region with some term at q < max_adj_p, as bars of
+# -log10(q), one block per region; long term names wrapped over two lines
+wrap <- \(x, width = 34) vapply(strwrap(x, width, simplify = FALSE), paste, "", collapse = "\n")
 top_terms <- go |>
   filter(p_adj < max_adj_p) |>
-  slice_min(p_adj, n = 5, with_ties = FALSE, by = region)
+  slice_min(p_adj, n = 3, with_ties = FALSE, by = region) |>
+  mutate(
+    # One row per region and term, ordered by q inside each region
+    row = factor(paste(region, term)),
+    row = reorder(row, -log10(p_adj)),
+    label = wrap(description)
+  )
 
 p_go <- if (nrow(top_terms) == 0) {
   ggplot() +
     annotate("text", x = 0, y = 0, label = sprintf("No GO term with q < %.2g\nin any region", max_adj_p), size = PUB_LABEL_SIZE) +
-    labs(title = "GO terms of the \"rewired only\" genes") +
-    theme_void(base_size = PUB_BASE_SIZE) +
-    theme(plot.title = element_text(size = PUB_TITLE_SIZE, face = "bold"))
+    theme_void(base_size = PUB_BASE_SIZE)
 } else {
-  # Every region's value for the terms that are in the top 5 of some region
-  shown <- go |>
-    filter(term %in% top_terms$term) |>
-    mutate(description = factor(description, levels = rev(unique(top_terms$description[order(top_terms$region, top_terms$p_adj)]))))
-  ggplot(shown, aes(x = region, y = description, size = count, colour = -log10(p_adj))) +
-    geom_point() +
-    geom_point(data = filter(shown, p_adj >= max_adj_p), shape = 1, colour = COL_NEUTRAL) +
-    scale_colour_gradient(low = "grey80", high = NPG[["blue"]], name = expression(-log[10](q))) +
-    scale_size_area(max_size = 3, name = "Genes") +
-    scale_x_discrete(drop = FALSE) +
-    labs(title = "GO terms of the \"rewired only\" genes", x = NULL, y = NULL) +
+  ggplot(top_terms, aes(x = -log10(p_adj), y = row, fill = region)) +
+    geom_col(width = 0.7) +
+    geom_text(aes(label = count), hjust = -0.3, size = PUB_LABEL_SIZE) +
+    scale_y_discrete(labels = setNames(top_terms$label, as.character(top_terms$row))) +
+    scale_x_continuous(expand = expansion(mult = c(0, 0.15))) +
+    scale_fill_manual(values = COL_REGION, guide = "none") +
+    facet_grid(region ~ ., scales = "free_y", space = "free_y") +
+    labs(x = expression(-log[10](q)), y = NULL) +
     theme_pub() +
-    theme(legend.position = "right", legend.direction = "vertical")
+    theme(
+      strip.text.y = element_text(angle = 0),
+      axis.text.y = element_text(lineheight = 0.85)
+    )
 }
 
 
@@ -108,28 +115,22 @@ p_hubs <- ggplot(hub_points, aes(x = region)) +
   geom_linerange(aes(ymin = expected, ymax = observed), linewidth = PUB_LINE_WIDTH, colour = COL_NEUTRAL) +
   geom_point(aes(y = expected), shape = 21, fill = "white", size = 1.4) +
   geom_point(aes(y = observed, colour = region), size = 1.6) +
-  geom_text(aes(y = pmax(observed, expected), label = paste0("n = ", n_set, if_else(p_adj < 0.05, "\n*", ""))),
+  geom_text(aes(y = pmax(observed, expected), label = paste0(n_set, if_else(p_adj < 0.05, "\n*", ""))),
             vjust = -0.4, size = PUB_LABEL_SIZE, lineheight = 0.8) +
   scale_colour_manual(values = COL_REGION, guide = "none") +
   scale_y_continuous(labels = scales::percent, expand = expansion(mult = c(0.05, 0.25))) +
   facet_grid(. ~ hub_type) +
-  labs(
-    title = "Hubs: fraction of DE genes",
-    subtitle = "Filled: observed · open: expected by chance (same expression) · * q < 0.05",
-    x = NULL, y = "DE genes among the hubs"
-  ) +
+  labs(x = NULL, y = "DE genes among the hubs") +
   theme_pub() +
-  theme(
-    plot.subtitle = element_text(size = PUB_BASE_SIZE - 1, colour = INK_SECONDARY),
-    axis.text.x = element_text(angle = 45, hjust = 1)
-  )
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 
 # ---- Figure ---------------------------------------------------------------------
 
 figure <- (p_groups | p_go) / p_hubs +
   plot_layout(heights = c(1.2, 1)) +
-  plot_annotation(tag_levels = "a")
+  plot_annotation(tag_levels = "a") &
+  theme(plot.tag = element_text(size = PUB_TAG_SIZE, face = "bold"))
 
 save_figure(
   figure, list(a = p_groups, b = p_go, c = p_hubs),
@@ -139,7 +140,7 @@ save_figure(
 )
 
 
-# ---- Figure S4: robustness of analysis 4 ----------------------------------
+# ---- Figure S3, panels d and e: robustness of analysis 4 --------------------
 
 or_axis <- list(
   geom_hline(yintercept = 1, linetype = "dashed", linewidth = PUB_LINE_WIDTH, colour = COL_NEUTRAL),
@@ -159,7 +160,7 @@ p_thresholds <- ggplot(thresholds, aes(x = threshold, y = odds_ratio, group = re
   geom_point(aes(shape = significant), size = 1.6, fill = "white") +
   scale_colour_manual(values = COL_REGION, name = NULL) +
   scale_shape_manual(values = c("q < 0.05" = 16, "q ≥ 0.05" = 21), name = NULL) +
-  labs(title = "Other definitions of \"rewired\"", x = "Rewired genes = top ...") +
+  labs(x = "Rewired genes = top ...") +
   theme_pub()
 
 # b. Each AD replicate alone vs the mean of the 10 (main test)
@@ -172,17 +173,7 @@ p_replicates <- ggplot(rewiring_replicates, aes(x = region, y = odds_ratio)) +
   geom_point(data = rewiring_tests, shape = 23, size = 2, fill = "white", colour = INK) +
   scale_colour_manual(values = COL_REGION, guide = "none") +
   facet_grid(. ~ study, scales = "free_x", space = "free_x") +
-  labs(
-    title = "Each AD replicate alone (top 10%)",
-    subtitle = "Dots: one replicate · diamond: mean of the 10 (main test)",
-    x = NULL
-  ) +
-  theme_pub() +
-  theme(plot.subtitle = element_text(size = PUB_BASE_SIZE - 1, colour = INK_SECONDARY))
+  labs(x = NULL) +
+  theme_pub()
 
-supplementary <- (p_thresholds | p_replicates) +
-  plot_annotation(tag_levels = "a")
-save_figure(
-  supplementary, list(a = p_thresholds, b = p_replicates),
-  dir = dirname(snakemake@output[["supplementary"]]), id = "S4", height = 75
-)
+saveRDS(list(d = p_thresholds, e = p_replicates), snakemake@output[["s3_panels"]])

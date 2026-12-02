@@ -126,7 +126,7 @@ Cada red es **una corrida completa de ARACNe-AP** (Lachmann et al., 2016) **sobr
 
 Leiden se usa en lugar de Louvain porque garantiza que cada comunidad esté conectada internamente; Louvain puede producir comunidades formadas por partes desconectadas.
 
-**Densidad:** las dos redes que se comparan tienen el mismo n, así que no se recortan a un número fijo de enlaces. El grado medio de AD y de CT se reporta (Figura 1e) para ver si difieren en número de enlaces.
+**Densidad:** las dos redes que se comparan tienen el mismo n, así que no se recortan a un número fijo de enlaces. El grado medio de AD y de CT se reporta (Figura 1d) para ver si difieren en número de enlaces.
 
 ### Dos niveles de control del error
 
@@ -161,7 +161,7 @@ Los bloques B y C usan las redes del análisis 1 y la referencia del análisis 3
 
 ![Diagrama de los análisis](figures/experimental_design.jpeg)
 
-El diagrama se genera con `workflow/scripts/experimental_design_plot.R`, fuera del pipeline.
+Es la Figura S2: la genera la regla `plot_experimental_design` en `results/figures/figureS2/`. La imagen de arriba es una copia versionada; si cambia el diseño, copia ahí `figureS2.jpeg` y `figureS2.pdf` con el nombre `experimental_design`.
 
 ### Bloque A. Rewiring entre AD y CT
 
@@ -402,15 +402,16 @@ El pipeline está en Snakemake (`workflow/Snakefile`), con un entorno de conda p
 | Red consolidada (p < 0.05) | `aracne_consolidate` | `results/aracne/{design}/{table}/{network}/network.txt` | 175 |
 | Métricas de cada par de redes (J, ρ, NMI, grado medio) | `network_metrics` | `results/metrics/{design}/{table}.tsv` | 14 |
 | Curva J_ref(n), índice de rewiring, orden de regiones (análisis 2) y predicción registrada (análisis 6) | `rewiring_index` | `results/metrics/rewiring_index.tsv`, `reference_curve.tsv`, `region_order.tsv` y `prediction.tsv` | 4 |
-| Figura 1 y Figura S3 (análisis 1–3 y 6) | `plot_network_metrics` | `results/figures/figure1/` y `results/figures/figureS3/` | 2 carpetas |
+| Figura 1 (análisis 1 y 6) y paneles a–c de la Figura S3 | `plot_network_metrics` | `results/figures/figure1/` y `results/figures/figureS3_index_panels.rds` (temporal) | 1 carpeta |
 | Cambio de vecinos de cada gen (análisis 4) | `gene_rewiring` | `results/genes/rewiring/{region}.tsv` y `{region}_replicates.tsv` | 10 |
 | Recableados × DE, 4 grupos, sensibilidad, réplicas y recableados robustos (análisis 4) | `rewiring_vs_de` | `results/genes/rewiring_genes.tsv`, `rewiring_tests.tsv`, `rewiring_replicates.tsv` y `rewiring_robust.tsv` | 4 |
 | GO de los recableados no DE (análisis 4) | `go_rewired` | `results/genes/rewiring_go.tsv` | 1 |
 | Tipos de hub × DE (análisis 5) | `hubs` | `results/genes/hubs_genes.tsv` y `hubs_tests.tsv` | 2 |
 | Genes de riesgo (análisis 7) | `risk_genes` | `results/genes/risk_genes_tests.tsv` y `risk_genes_table.tsv` | 2 |
-| Figura 2 (análisis 4 y 5) y Figura S4 (robustez del análisis 4) | `plot_networks_de` | `results/figures/figure2/` y `results/figures/figureS4/` | 2 carpetas |
+| Figura 2 (análisis 4 y 5) y paneles d y e de la Figura S3 | `plot_networks_de` | `results/figures/figure2/` y `results/figures/figureS3_de_panels.rds` (temporal) | 1 carpeta |
+| Figura S3: curva J_ref (a), robustez del índice (b, c) y de rewiring vs DE (d, e) | `plot_figureS3` | `results/figures/figureS3/` | 1 carpeta |
 
-**Figuras.** Cada figura tiene su carpeta en `results/figures/`, con la figura completa y un archivo por panel, en PDF y JPEG. Por ejemplo, `results/figures/figure1/` contiene `figure1.pdf` y los paneles `1b.pdf` … `1e.pdf`; el panel 1a (esquema del estudio) está hecho a mano: su original es `docs/figures/figure1a.pdf`, y `plot_network_metrics` lo inserta en la figura y lo copia a la carpeta como `1a.pdf`. Las reglas declaran solo la figura completa, nunca la carpeta, para que Snakemake no borre archivos que no hizo. La Figura S1 (demografía) la hace `plot_demographics`. Con redes simuladas, las figuras van a `results/simulated/{escenario}/figures/`.
+**Figuras.** Cada figura tiene su carpeta en `results/figures/`, con la figura completa y un archivo por panel, en PDF y JPEG. Por ejemplo, `results/figures/figure1/` contiene `figure1.pdf` y los paneles `1b.pdf` … `1d.pdf`; el panel 1a (esquema del estudio) está hecho a mano: su original es `docs/figures/figure1a.pdf`, y `plot_network_metrics` lo inserta en la figura y lo copia a la carpeta como `1a.pdf`. Las reglas declaran solo la figura completa, nunca la carpeta, para que Snakemake no borre archivos que no hizo. La Figura S1 (demografía) la hace `plot_demographics`, y la Figura S2 (diagrama del diseño), `plot_experimental_design`. Con redes simuladas, las figuras van a `results/simulated/{escenario}/figures/`.
 
 La prueba común de los análisis 4, 5 y 7 está en `workflow/scripts/R/de_utils.R` (`overlap_test`).
 

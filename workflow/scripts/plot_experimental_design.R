@@ -1,15 +1,15 @@
-# Diagram of the analyses in docs/experimental_design.md.
-#
-# Not part of the Snakemake workflow: run it by hand, from the repository root,
-# with the plots environment (workflow/envs/plots_r.yaml):
-#   Rscript workflow/scripts/experimental_design_plot.R
-#
-# Output: docs/figures/experimental_design.pdf and .jpeg
+# Supplementary figure S2: diagram of the analyses in docs/experimental_design.md.
+# Rule plot_experimental_design. Output: results/figures/figureS2/figureS2.pdf
+# and .jpeg (one panel, so no panel files)
 
 library(tibble)
-source("workflow/scripts/R/theme_pub.R")
+source(snakemake@input[["theme"]])
 
-out_file <- "docs/figures/experimental_design"
+log_file <- file(snakemake@log[[1]], open = "wt")
+sink(log_file, type = "output")
+sink(log_file, type = "message")
+
+out_file <- sub("\\.pdf$", "", snakemake@output[["figure"]])
 dir.create(dirname(out_file), showWarnings = FALSE, recursive = TRUE)
 
 

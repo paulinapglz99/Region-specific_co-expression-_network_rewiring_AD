@@ -101,11 +101,13 @@ rule all:
             filename=FILES["filename"],
         ),
         "results/figures/figureS1/figureS1.pdf",
+        "results/figures/figureS2/figureS2.pdf",
         NETWORKS_MATCHED,
         NETWORKS_CURVE,
         NETWORKS_EQUAL_N,
         f"{NET}/figures/figure1/figure1.pdf",
         f"{NET}/figures/figure2/figure2.pdf",
+        f"{NET}/figures/figureS3/figureS3.pdf",
         f"{NET}/genes/risk_genes_tests.tsv",
 
 
@@ -219,6 +221,20 @@ rule plot_demographics:
         diagnoses=config["diagnoses"],
     script:
         "scripts/plot_demographics.R"
+
+
+# Diagram of the study design: Figure S2 (one panel)
+rule plot_experimental_design:
+    input:
+        theme="workflow/scripts/R/theme_pub.R",
+    output:
+        figure="results/figures/figureS2/figureS2.pdf",
+    log:
+        "logs/plot_experimental_design.log",
+    conda:
+        "envs/plots_r.yaml"
+    script:
+        "scripts/plot_experimental_design.R"
 
 
 # ---- Subsampling (docs/experimental_design.md) ------------------------------
@@ -499,8 +515,8 @@ rule rewiring_index:
         "scripts/rewiring_index.R"
 
 
-# Figure 1 and Figure S3 (analyses 1-3 and 6). One folder per figure, with the
-# whole figure and one file per panel: {NET}/figures/figure1/figure1.pdf, 1b.pdf...
+# Figure 1 (analyses 1-3 and 6), with the whole figure and one file per panel:
+# {NET}/figures/figure1/figure1.pdf, 1b.pdf... and panels a-c of Figure S3
 # Panel 1a is made by hand and saved in the same folder: never declare the
 # folder as output, or Snakemake would delete it
 rule plot_network_metrics:
@@ -514,7 +530,8 @@ rule plot_network_metrics:
         theme="workflow/scripts/R/theme_pub.R",
     output:
         figure=f"{NET}/figures/figure1/figure1.pdf",
-        supplementary=f"{NET}/figures/figureS3/figureS3.pdf",
+        # Panels a-c of Figure S3, as ggplot objects (rule plot_figureS3)
+        s3_panels=temp(f"{NET}/figures/figureS3_index_panels.rds"),
     log:
         f"{NET}/metrics/logs/plot_network_metrics.log",
     conda:
@@ -649,8 +666,8 @@ rule risk_genes:
         "scripts/risk_genes.R"
 
 
-# Figure 2 (analyses 4 and 5) and Figure S4 (robustness of analysis 4):
-# whole figure and one file per panel
+# Figure 2 (analyses 4 and 5): whole figure and one file per panel; and
+# panels d and e of Figure S3 (robustness of analysis 4)
 rule plot_networks_de:
     input:
         rewiring_tests=f"{NET}/genes/rewiring_tests.tsv",
@@ -660,7 +677,8 @@ rule plot_networks_de:
         theme="workflow/scripts/R/theme_pub.R",
     output:
         figure=f"{NET}/figures/figure2/figure2.pdf",
-        supplementary=f"{NET}/figures/figureS4/figureS4.pdf",
+        # Panels d and e of Figure S3, as ggplot objects (rule plot_figureS3)
+        s3_panels=temp(f"{NET}/figures/figureS3_de_panels.rds"),
     log:
         f"{NET}/genes/logs/plot_networks_de.log",
     conda:
@@ -670,3 +688,21 @@ rule plot_networks_de:
         max_adj_p=config["go"]["adj_pvalue"],
     script:
         "scripts/plot_networks_de.R"
+
+
+# Figure S3: calibration curve J_ref(n) (a), robustness of the rewiring index
+# (b, c) and of the comparison between rewiring and DE (d, e). Joins the panels
+# of the two rules above
+rule plot_figureS3:
+    input:
+        index_panels=f"{NET}/figures/figureS3_index_panels.rds",
+        de_panels=f"{NET}/figures/figureS3_de_panels.rds",
+        theme="workflow/scripts/R/theme_pub.R",
+    output:
+        figure=f"{NET}/figures/figureS3/figureS3.pdf",
+    log:
+        f"{NET}/figures/logs/plot_figureS3.log",
+    conda:
+        "envs/plots_r.yaml"
+    script:
+        "scripts/plot_figureS3.R"
