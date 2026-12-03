@@ -166,7 +166,7 @@ walk(c(0, 0.1, 0.2, 0.3), \(j) {
   label(135.6, j_to_y(j), format(j, nsmall = 1), size = 5, hjust = 1, colour = INK_SECONDARY)
 })
 label(129.5, j_to_y(0.15), "J (AD vs CT)", size = 5.5, hjust = 0.5, angle = 90)
-example_j <- c(DLPFC = 0.25, ACC = 0.21, PCC = 0.23, TCX = 0.13, CBE = 0.17)
+example_j <- c(DLPFC = 0.25, HCN = 0.21, PCC = 0.23, TCX = 0.13, CBE = 0.17)
 jitter_x <- c(-1.2, -0.6, 0, 0.6, 1.2, -0.9, -0.3, 0.3, 0.9, 0)
 jitter_j <- c(-0.008, 0.004, 0.009, -0.003, 0.006, 0.001, -0.006, 0.007, -0.002, -0.009)
 iwalk(example_j, \(j, region) {
@@ -193,11 +193,11 @@ bars <- function(top, title_text, n) {
     label(17 + n_to_w(value), y, value, size = 5.5, colour = INK_SECONDARY)
   })
 }
-bars(y0 + 63, "Análisis 1: n distinto por región", c(DLPFC = 141, ACC = 94, PCC = 99))
+bars(y0 + 63, "Análisis 1: n distinto por región", c(DLPFC = 141, HCN = 94, PCC = 99))
 line(16 + n_to_w(90), y0 + 44.5, 16 + n_to_w(90), y0 + 60, colour = INK_SECONDARY, head = FALSE, linetype = "dashed", linewidth = 0.3)
 label(16 + n_to_w(90), y0 + 42.5, "n = 90", size = 5.5, hjust = 0.5, colour = INK_SECONDARY)
-bars(y0 + 34, "Análisis 2: n = 90 en todas", c(DLPFC = 90, ACC = 90, PCC = 90))
-label(4, y0 + 9, "90 es apenas menos que el grupo\nmás chico (ACC CT: 94 personas)", size = 5.5, colour = INK_SECONDARY, vjust = 0.5)
+bars(y0 + 34, "Análisis 2: n = 90 en todas", c(DLPFC = 90, HCN = 90, PCC = 90))
+label(4, y0 + 9, "90 es apenas menos que el grupo\nmás chico (HCN CT: 94 personas)", size = 5.5, colour = INK_SECONDARY, vjust = 0.5)
 
 line(56, y0 + 40, 64, y0 + 40)
 
@@ -214,7 +214,7 @@ network(99, y0 + 28, 4.5, EDGES_AD, COL_AD)
 line(104, y0 + 48, 109, y0 + 42)
 line(104, y0 + 30, 109, y0 + 36)
 label(110, y0 + 39, "J(AD, CT)", face = "bold")
-label(68, y0 + 14, "× 10 sorteos, en cada una de las 3 regiones de ROSMAP\n(DLPFC, ACC y PCC): 60 redes", size = 5.5, colour = INK_SECONDARY)
+label(68, y0 + 14, "× 10 sorteos, en cada una de las 3 regiones de ROSMAP\n(DLPFC, HCN y PCC): 60 redes", size = 5.5, colour = INK_SECONDARY)
 
 line(123, y0 + 39, 129, y0 + 39)
 
@@ -222,8 +222,8 @@ line(123, y0 + 39, 129, y0 + 39)
 label(131, y0 + 63, "¿Se mantiene el orden?", face = "bold")
 label(140, y0 + 57, "Análisis 1", size = 6, hjust = 0.5, face = "bold")
 label(171, y0 + 57, "Análisis 2", size = 6, hjust = 0.5, face = "bold")
-order_1 <- c("PCC", "ACC", "DLPFC")
-order_2 <- c("PCC", "ACC", "DLPFC")
+order_1 <- c("PCC", "HCN", "DLPFC")
+order_2 <- c("PCC", "HCN", "DLPFC")
 rank_y <- \(r) y0 + 51 - 8 * (r - 1)
 walk(1:3, \(r) {
   label(131, rank_y(r), paste0(r, "."), size = 6)
@@ -303,7 +303,7 @@ dot(n_to_x(validation$n), jref_to_y(validation$j), colour = INK, size = 1.6, sha
 dot(111, y0 + 60.5, colour = COL_AD, size = 1.6)
 label(113, y0 + 60.5, "calibración: DLPFC AD, n = 60, 100 y 140", size = 5.5)
 dot(111, y0 + 57, colour = INK, size = 1.5, shape = 21, fill = "white")
-label(113, y0 + 57, "validación: DLPFC CT, ACC AD y PCC AD", size = 5.5)
+label(113, y0 + 57, "validación: DLPFC CT, HCN AD y PCC AD", size = 5.5)
 label(130, y0 + 3, "valores ilustrativos", size = 5.5, hjust = 0.5, colour = INK_SECONDARY)
 
 # Rewiring index

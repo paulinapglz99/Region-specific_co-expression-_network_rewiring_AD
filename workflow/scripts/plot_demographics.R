@@ -117,7 +117,7 @@ plot_upset <- function(s, title = NULL) {
     arrange(desc(n)) |>
     mutate(combo = factor(combo, levels = combo))
 
-  study_regions <- REGION_ORDER[REGION_ORDER %in% study_meta$region]
+  study_regions <- intersect(levels(study_meta$region), study_meta$region)
   dots <- expand_grid(combo = combos$combo, region = study_regions) |>
     mutate(
       present = map2_lgl(as.character(combo), region, \(c, r) r %in% strsplit(c, " + ", fixed = TRUE)[[1]]),

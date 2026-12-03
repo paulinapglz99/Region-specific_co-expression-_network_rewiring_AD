@@ -148,7 +148,7 @@ or_axis <- list(
   labs(y = "Odds ratio, rewired × DE (log)")
 )
 
-# a. Same test with other top fractions
+# d. Same test with other top fractions
 thresholds <- all_rewiring_tests |>
   mutate(
     threshold = factor(paste0(100 * top_fraction, "%"), levels = paste0(100 * sort(unique(top_fraction)), "%")),
@@ -163,7 +163,7 @@ p_thresholds <- ggplot(thresholds, aes(x = threshold, y = odds_ratio, group = re
   labs(x = "Rewired genes = top ...") +
   theme_pub()
 
-# b. Each AD replicate alone vs the mean of the 10 (main test)
+# e. Each AD replicate alone vs the mean of the 10 (main test)
 p_replicates <- ggplot(rewiring_replicates, aes(x = region, y = odds_ratio)) +
   or_axis +
   geom_point(

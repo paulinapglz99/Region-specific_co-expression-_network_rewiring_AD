@@ -25,6 +25,7 @@ BLOCKS = {
             "select_samples",
             "split_expression",
             "plot_demographics",
+            "plot_experimental_design",
             "subsample_matched",
             "subsample_equal_n",
             "subsample_curve",
@@ -42,7 +43,7 @@ BLOCKS = {
     ),
     "A: rewiring AD vs CT (1-3, 6)": (
         "#4DBBD5",
-        ["network_metrics", "rewiring_index", "plot_network_metrics"],
+        ["network_metrics", "rewiring_index", "plot_network_metrics", "plot_figureS3"],
     ),
     "B and C: networks vs DE (4, 5, 7)": (
         "#00A087",

@@ -47,7 +47,8 @@ Este diseño compara el rewiring entre regiones con el n igualado y con una refe
 
 - **Fuente:** AMP-AD RNA-seq Harmonization Study (Synapse, `syn26720676`).
 - **Cohortes y regiones:**
-  - ROSMAP (Bennett et al., 2018): corteza prefrontal dorsolateral (DLPFC), corteza cingulada anterior (ACC) y corteza cingulada posterior (PCC).
+  - ROSMAP (Bennett et al., 2018): corteza prefrontal dorsolateral (DLPFC), cabeza del núcleo caudado (HCN) y corteza cingulada posterior (PCC).
+    - **HCN se llama `ACC` en los datos.** En la columna `tissue` de los covariables de AMP-AD, la cabeza del núcleo caudado aparece como `ACC`, pero no es corteza cingulada anterior: sus `specimenID` terminan en `-AC` (*anterior caudate*) y la metadata combinada del RNAseq Harmonization (`syn27034471`) los marca como "Head of caudate nucleus". El pipeline conserva el código `ACC` (config, rutas y redes) y las figuras lo muestran como HCN (`REGION_LABELS` en `workflow/scripts/R/theme_pub.R`). En este documento se usa HCN.
   - Mayo (Allen et al., 2016): corteza temporal (TCX) y cerebelo (CBE).
 - **MSBB no se incluye:** sus archivos residualizados no están disponibles por correcciones en la metadata.
 - **Matriz de expresión:** conteos residualizados `(diagnosis)` del pipeline `sageseqr` de Sage. Están corregidos por sexo, edad, PMI, RIN, métricas de secuenciación, batch e individuo, y conservan el efecto de diagnóstico × región. El modelo exacto está en `resources/metadata/*_Configuration_file.yml`.
@@ -63,7 +64,7 @@ Hay 8 donantes con dos muestras de la misma región (7 en DLPFC y 1 en PCC), sec
 | Estudio | Región | AD | CT | ¿≥100 en ambos? |
 |---|---|---|---|---|
 | ROSMAP | DLPFC | 289 | 141 | sí |
-| ROSMAP | ACC | 171 | 94 | casi |
+| ROSMAP | HCN | 171 | 94 | casi |
 | ROSMAP | PCC | 150 | 99 | casi |
 | Mayo | TCX | 80 | 68 | no |
 | Mayo | CBE | 79 | 65 | no |
@@ -81,7 +82,7 @@ Son los resultados de DE de Sage (`resources/DE/{study}_Differential_Expression_
 | Región | DE (`adj.P.Val` < 0.05) | DE (`adj.P.Val` < 0.05 y \|FC\| > 1.2) |
 |---|---|---|
 | DLPFC | 5,831 | 706 |
-| ACC | 4,676 | 719 |
+| HCN | 4,676 | 719 |
 | PCC | 5,139 | 1,147 |
 | TCX | 10,108 | 5,475 |
 | CBE | 7,099 | 3,029 |
@@ -178,7 +179,7 @@ Es la Figura S2: la genera la regla `plot_experimental_design` en `results/figur
 | Región | CT (completo) | AD (submuestreado) |
 |---|---|---|
 | DLPFC | 141 | 141 de 289 |
-| ACC | 94 | 94 de 171 |
+| HCN | 94 | 94 de 171 |
 | PCC | 99 | 99 de 150 |
 | TCX | 68 | 68 de 80 |
 | CBE | 65 | 65 de 79 |
@@ -189,14 +190,14 @@ Es la Figura S2: la genera la regla `plot_experimental_design` en `results/figur
 
 #### Análisis 2. Robustez al n · `equal_n`
 
-**Pregunta:** en el análisis 1, cada región tiene un n distinto (por ejemplo, DLPFC tiene n = 141 y ACC n = 94). ¿El orden de las regiones cambia si todas tienen el mismo n?
+**Pregunta:** en el análisis 1, cada región tiene un n distinto (por ejemplo, DLPFC tiene n = 141 y HCN n = 94). ¿El orden de las regiones cambia si todas tienen el mismo n?
 
 **Perspectiva metodológica:** se repite la comparación AD vs CT con un n común. Aquí CT también se submuestrea, porque hay que bajarlo a ese n. El análisis se limita a las 3 regiones de ROSMAP por tres razones: un n común con Mayo tendría que ser ≤ 65, muy por debajo de lo recomendado para ARACNe; la comparación entre ROSMAP y Mayo está confundida por cohorte y calidad del RNA; y el índice de rewiring del análisis 3 ya corrige por el n en las 5 regiones.
 
 1. En cada región de ROSMAP se sortean **90 AD y 90 CT**, con la proporción de sexos de CT. Así salen `AD_rep01` y `CT_rep01`, `AD_rep02` y `CT_rep02`, etc.
 2. **Comparación:** en cada réplica k, `AD_repk` contra `CT_repk`, y se ordenan las 3 regiones.
 
-Se usa n = 90, justo por debajo del grupo más chico (ACC CT, 94): así las réplicas de ese grupo todavía varían, y el n queda cerca del mínimo recomendado para ARACNe.
+Se usa n = 90, justo por debajo del grupo más chico (HCN CT, 94): así las réplicas de ese grupo todavía varían, y el n queda cerca del mínimo recomendado para ARACNe.
 
 **Redes:** 3 regiones × 2 diagnósticos × 10 réplicas = **60**.
 
@@ -217,12 +218,12 @@ Se usa n = 90, justo por debajo del grupo más chico (ACC CT, 94): así las rép
 
 DLPFC AD es el único grupo con suficientes personas para dos submuestras disjuntas de 140 (se necesitan 280).
 
-**Validación de la curva, un punto por grupo:** DLPFC CT con n = 70, ACC AD con n = 85 y PCC AD con n = 75. En cada grupo es el n más grande que permite dos submuestras sin personas en común. Si los tres puntos caen sobre la curva, se sostiene el supuesto de que J_ref depende sobre todo del n y no de la región ni del diagnóstico.
+**Validación de la curva, un punto por grupo:** DLPFC CT con n = 70, HCN AD con n = 85 y PCC AD con n = 75. En cada grupo es el n más grande que permite dos submuestras sin personas en común. Si los tres puntos caen sobre la curva, se sostiene el supuesto de que J_ref depende sobre todo del n y no de la región ni del diagnóstico.
 
 **Redes:** 6 combinaciones de grupo y n × 2 mitades (A y B) × 5 réplicas = **60**.
 
 **Índice de rewiring** = J(AD, CT) / J_ref(n), con el n de cada comparación:
-- análisis 1: J_ref(141) en DLPFC, J_ref(94) en ACC, y así en cada región;
+- análisis 1: J_ref(141) en DLPFC, J_ref(94) en HCN, y así en cada región;
 - análisis 2: J_ref(90).
 
 Un índice ≈ 1 significa que AD y CT se parecen tanto como dos redes del mismo grupo: no hay rewiring. Un índice ≪ 1 significa que AD y CT difieren más de lo que explica tener personas distintas: hay rewiring.
@@ -328,7 +329,7 @@ La prueba del paso 5 usa los recableados del promedio (exactamente el 10% de los
 - El resultado se reporta se cumpla o no. Si no se cumple, se discute por qué.
 - La misma prueba se reporta también con la J directa.
 
-**No hay predicción para las regiones de ROSMAP** (DLPFC, ACC, PCC). La literatura no da un orden claro de vulnerabilidad entre ellas, así que su orden se reporta como resultado exploratorio.
+**No hay predicción para las regiones de ROSMAP** (DLPFC, HCN, PCC). La literatura no da un orden claro de vulnerabilidad entre ellas, así que su orden se reporta como resultado exploratorio.
 
 #### Análisis 7. ¿Los genes de riesgo genético de AD están entre los genes que cambian en la red?
 
@@ -426,7 +427,7 @@ snakemake network_comparisons networks_vs_de \
 ```
 
 Qué plantó la simulación en cada región y qué debe recuperar el pipeline (la lista de genes está en `truth_genes.tsv`):
-- **rewiring global** distinto por región, de mayor a menor TCX > DLPFC > ACC = PCC > CBE: el índice de rewiring debe seguir ese orden, y la predicción del análisis 6 debe cumplirse;
+- **rewiring global** distinto por región, de mayor a menor TCX > DLPFC > HCN = PCC > CBE: el índice de rewiring debe seguir ese orden, y la predicción del análisis 6 debe cumplirse;
 - **10 genes DE arriba y 10 DE abajo** de los más DE pierden el 60% de sus enlaces y se conectan con genes DE de su misma dirección: el OR de recableados × DE del análisis 4 debe ser > 1;
 - **5 hubs ganados y 5 hubs perdidos**, elegidos sin relación con el DE: el análisis 5 debe encontrarlos como hubs ganados y perdidos, con OR × DE ≈ 1.
 

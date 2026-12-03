@@ -34,6 +34,11 @@ FIG_DPI <- 600
 
 STUDY_ORDER <- c("ROSMAP", "Mayo")
 REGION_ORDER <- c("DLPFC", "ACC", "PCC", "TCX", "CBE")
+# Region code (as in the data and config) -> label shown in figures.
+# ROSMAP's "ACC" tissue is the head of the caudate nucleus (specimenIDs end in
+# "-AC"; tissue "Head of caudate nucleus" in syn27034471), not the anterior
+# cingulate cortex, so it is shown as HCN.
+REGION_LABELS <- c(DLPFC = "DLPFC", ACC = "HCN", PCC = "PCC", TCX = "TCX", CBE = "CBE")
 DX_ORDER <- c("CT", "AD")
 DX_LABELS <- c(CT = "Control", AD = "AD") # legends
 DX_AXIS_LABELS <- c(CT = "CT", AD = "AD") # short, for narrow axes
@@ -65,6 +70,7 @@ COL_REGION <- c(
   DLPFC = NPG[["cyan"]], ACC = NPG[["green"]], PCC = NPG[["lavender"]],
   TCX = NPG[["salmon"]], CBE = NPG[["brown"]]
 )
+names(COL_REGION) <- REGION_LABELS[names(COL_REGION)] # keyed by figure label
 
 
 # ---- Theme -------------------------------------------------------------------
@@ -124,10 +130,19 @@ set_pub_levels <- function(df) {
   df |>
     mutate(
       across(any_of("study"), \(x) factor(x, levels = STUDY_ORDER)),
-      across(any_of("region"), \(x) factor(x, levels = REGION_ORDER)),
+      across(any_of("region"), \(x) factor(x, levels = REGION_ORDER, labels = REGION_LABELS[REGION_ORDER])),
       across(any_of("diagnosis"), \(x) factor(x, levels = DX_ORDER)),
       across(any_of("sex"), \(x) factor(x, levels = SEX_ORDER))
     )
+}
+
+
+# Replace region codes by their figure labels inside free text, e.g. "ACC_AD"
+relabel_regions <- function(x) {
+  for (code in names(REGION_LABELS)) {
+    x <- gsub(paste0("\\b", code, "(?=\\b|_)"), REGION_LABELS[[code]], x, perl = TRUE)
+  }
+  x
 }
 
 

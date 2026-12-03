@@ -34,7 +34,7 @@ boxes <- tribble(
   ~id, ~xmin, ~xmax, ~ymin, ~ymax, ~block, ~title, ~body,
   # Data and networks
   "data", 10, 63, 88, 102, "pipeline", "Data",
-  "AMP-AD residualized counts\nROSMAP: DLPFC, ACC, PCC\nMayo: TCX, CBE",
+  "AMP-AD residualized counts\nROSMAP: DLPFC, HCN, PCC\nMayo: TCX, CBE",
   "donor", 69, 122, 88, 102, "pipeline", "One sample per donor",
   "Highest RIN\nAD and CT group per region",
   "aracne", 128, 181, 88, 102, "pipeline", "Networks",

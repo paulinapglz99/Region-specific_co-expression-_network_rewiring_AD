@@ -525,6 +525,8 @@ rule plot_network_metrics:
         curve=f"{NET}/metrics/reference_curve.tsv",
         order=f"{NET}/metrics/region_order.tsv",
         prediction=f"{NET}/metrics/prediction.tsv",
+        # Panel 1f: robust rewired genes of each region (analysis 4)
+        genes=f"{NET}/genes/rewiring_genes.tsv",
         # Panel 1a, made by hand. Edit this file: the figure is rebuilt from it
         schematic="docs/figures/figure1a.pdf",
         theme="workflow/scripts/R/theme_pub.R",

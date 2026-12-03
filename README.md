@@ -2,7 +2,7 @@
 
 ## Goal
 
-Measure how Alzheimer's disease (AD) changes gene co-expression networks in five brain regions (DLPFC, ACC, PCC, TCX and CBE), in a way that is comparable between regions, and relate those changes to differential expression and to known AD biology.
+Measure how Alzheimer's disease (AD) changes gene co-expression networks in five brain regions (DLPFC, HCN, PCC, TCX and CBE; HCN, the head of the caudate nucleus, is coded `ACC` in the AMP-AD data and in this pipeline), in a way that is comparable between regions, and relate those changes to differential expression and to known AD biology.
 
 The full design is in [`docs/experimental_design.md`](docs/experimental_design.md).
 
