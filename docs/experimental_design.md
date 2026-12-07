@@ -127,7 +127,7 @@ Cada red es **una corrida completa de ARACNe-AP** (Lachmann et al., 2016) **sobr
 
 Leiden se usa en lugar de Louvain porque garantiza que cada comunidad esté conectada internamente; Louvain puede producir comunidades formadas por partes desconectadas.
 
-**Densidad:** las dos redes que se comparan tienen el mismo n, así que no se recortan a un número fijo de enlaces. El grado medio de AD y de CT se reporta (Figura 1d) para ver si difieren en número de enlaces.
+**Densidad:** las dos redes que se comparan tienen el mismo n, así que no se recortan a un número fijo de enlaces. El grado medio de AD y de CT se reporta (Figuras 1e y 1f) para ver si difieren en número de enlaces.
 
 ### Dos niveles de control del error
 
@@ -162,7 +162,7 @@ Los bloques B y C usan las redes del análisis 1 y la referencia del análisis 3
 
 ![Diagrama de los análisis](figures/experimental_design.jpeg)
 
-Es la Figura S2: la genera la regla `plot_experimental_design` en `results/figures/figureS2/`. La imagen de arriba es una copia versionada; si cambia el diseño, copia ahí `figureS2.jpeg` y `figureS2.pdf` con el nombre `experimental_design`.
+Imagen estática, solo para este documento (no es una figura del paper). La generaba la regla `plot_experimental_design`, que se quitó del pipeline; el script sigue en el historial de git.
 
 ### Bloque A. Rewiring entre AD y CT
 
@@ -192,7 +192,7 @@ Es la Figura S2: la genera la regla `plot_experimental_design` en `results/figur
 
 **Pregunta:** en el análisis 1, cada región tiene un n distinto (por ejemplo, DLPFC tiene n = 141 y HCN n = 94). ¿El orden de las regiones cambia si todas tienen el mismo n?
 
-**Perspectiva metodológica:** se repite la comparación AD vs CT con un n común. Aquí CT también se submuestrea, porque hay que bajarlo a ese n. El análisis se limita a las 3 regiones de ROSMAP por tres razones: un n común con Mayo tendría que ser ≤ 65, muy por debajo de lo recomendado para ARACNe; la comparación entre ROSMAP y Mayo está confundida por cohorte y calidad del RNA; y el índice de rewiring del análisis 3 ya corrige por el n en las 5 regiones.
+**Perspectiva metodológica:** se repite la comparación AD vs CT con un n común. Aquí CT también se submuestrea, porque hay que bajarlo a ese n. El análisis se limita a las 3 regiones de ROSMAP por tres razones: un n común con Mayo tendría que ser ≤ 65, muy por debajo de lo recomendado para ARACNe; la comparación entre ROSMAP y Mayo está confundida por cohorte y calidad del RNA; y el índice de rewiring del análisis 3 ya corrige por el n en las 3 regiones de ROSMAP.
 
 1. En cada región de ROSMAP se sortean **90 AD y 90 CT**, con la proporción de sexos de CT. Así salen `AD_rep01` y `CT_rep01`, `AD_rep02` y `CT_rep02`, etc.
 2. **Comparación:** en cada réplica k, `AD_repk` contra `CT_repk`, y se ordenan las 3 regiones.
@@ -209,22 +209,30 @@ Se usa n = 90, justo por debajo del grupo más chico (HCN CT, 94): así las rép
 
 **Perspectiva metodológica:** J_ref tiene que medirse en las mismas condiciones que la comparación AD vs CT. AD y CT **nunca comparten personas**, así que J_ref se mide con dos redes sin ninguna persona en común. El bootstrap de ARACNe no sirve para esto, porque dos bootstraps comparten la mayoría de las personas.
 
-**Calibración con DLPFC AD (289 donantes):**
-1. Para n = 100, se sortean 200 personas y se parten en **A (100) y B (100)**, sin nadie en ambas.
-2. ARACNe con A da la red A, y ARACNe con B da la red B. Se calcula J(A, B).
-3. Se repite 5 veces y se promedia. Ese promedio es **J_ref(100)**.
-4. Se hace igual con **n = 60 y n = 140**. Los tres puntos forman la curva J_ref(n), que cubre todo el rango de n del diseño (65–141).
-5. **Modelo de la curva:** J_ref(n) = a + b · log(n), ajustado por mínimos cuadrados a los 15 valores de J de la calibración (3 tamaños × 5 réplicas). Con ese modelo se calcula J_ref en el n de cada comparación.
+**Curvas por grupo.** En cada grupo se sortean dos mitades sin personas en común, A y B, de n personas cada una. Se hace una red con cada mitad y se calcula J(A, B); se repite 5 veces. Se usan las redes que ya existen; no se corren redes nuevas para el modelo:
 
-DLPFC AD es el único grupo con suficientes personas para dos submuestras disjuntas de 140 (se necesitan 280).
+| Grupo | Donantes | n medidos | Se usa como J_ref de |
+|---|---|---|---|
+| DLPFC AD | 289 | 60, 100, 140 | DLPFC (y da la pendiente) |
+| DLPFC CT | 141 | 70 | (solo para el modelo) |
+| HCN AD | 171 | 85 (el máximo posible) | HCN |
+| PCC AD | 150 | 75 (el máximo posible) | PCC |
 
-**Validación de la curva, un punto por grupo:** DLPFC CT con n = 70, HCN AD con n = 85 y PCC AD con n = 75. En cada grupo es el n más grande que permite dos submuestras sin personas en común. Si los tres puntos caen sobre la curva, se sostiene el supuesto de que J_ref depende sobre todo del n y no de la región ni del diagnóstico.
+DLPFC AD es el único grupo que llega al n de la comparación de DLPFC (141; dos mitades de 140 necesitan 280 personas) y el único medido en varios n.
 
-**Redes:** 6 combinaciones de grupo y n × 2 mitades (A y B) × 5 réplicas = **60**.
+**Modelo: una recta por grupo con pendiente común.** J(A, B) = a_grupo + b · n, ajustado por mínimos cuadrados a todas las réplicas de los grupos con n ≥ 50 (`config: subsampling: reference_model`).
+- **Por qué una recta:** en DLPFC AD (n = 60, 100 y 140), J subió lo mismo por cada persona en todo el rango (+0.024 cada 40 personas), y el modelo a + b · log(n) no pasó la prueba de falta de ajuste (p = 0.0001). La recta sí (p = 0.72).
+- **Por qué pendiente común:** con pendiente común, a un grupo le basta un solo n para fijar su nivel a_grupo (qué tan reproducibles son sus redes): la recta pasa por su punto medido con la pendiente b. Como DLPFC AD es el único grupo con varios n, **b sale de DLPFC AD**, y los demás grupos solo aportan su nivel.
+- **Supuesto que no se puede probar con estas redes:** que HCN AD y PCC AD tengan la misma pendiente que DLPFC AD. Las dos pruebas del log (misma pendiente en todos los grupos; rectas frente a una media libre por cada n) necesitan grupos con varios n, así que con estas redes el log dice que no se pueden hacer.
+- **Sensibilidad a la pendiente** (`slope_sensitivity: 0.2`): para los grupos medidos en un solo n, J_ref también se calcula con su pendiente un 20 % menor y un 20 % mayor que b, por el mismo punto medido (columnas `index_slope_low` e `index_slope_high`). El log reporta el orden de las regiones en cada caso. Con los resultados actuales (análisis 1): HCN 0.858 / 0.822, PCC 0.914 / 0.821 y DLPFC 0.894 sin cambio. El orden HCN > PCC > DLPFC cambia en los dos extremos: con la pendiente menor, PCC pasa detrás de DLPFC; con la mayor, PCC pasa delante de HCN. En el análisis 2 (n = 90), con la pendiente mayor HCN y PCC quedan prácticamente empatados (0.841 y 0.840).
 
-**Índice de rewiring** = J(AD, CT) / J_ref(n), con el n de cada comparación:
-- análisis 1: J_ref(141) en DLPFC, J_ref(94) en HCN, y así en cada región;
-- análisis 2: J_ref(90).
+**J_ref(n) de cada región** = la recta de su grupo de referencia (su grupo AD), evaluada en el n de la comparación: J_ref(141) en DLPFC, J_ref(94) en HCN, J_ref(99) en PCC y J_ref(90) en el análisis 2. La tabla del índice guarda en `extrapolated_by` cuántas personas queda ese n fuera de los n medidos en el grupo (HCN 9 y PCC 24 en el análisis 1).
+
+**Mayo no tiene índice.** Sus grupos solo permiten mitades de unas 40 personas, y la curva de ROSMAP no se puede trasladar a otra cohorte: con ella, TCX y CBE daban índices > 1, imposibles si J_ref fuera válida. TCX y CBE se comparan con la J directa, que es válida porque sus n son casi iguales (68 y 65). No hay curvas de Mayo.
+
+**Redes:** 4 grupos de ROSMAP con 6 combinaciones de grupo y n × 2 mitades × 5 réplicas = **60** (las que ya existen).
+
+**Índice de rewiring** = J(AD, CT) / J_ref(n), en las tres regiones de ROSMAP.
 
 Un índice ≈ 1 significa que AD y CT se parecen tanto como dos redes del mismo grupo: no hay rewiring. Un índice ≪ 1 significa que AD y CT difieren más de lo que explica tener personas distintas: hay rewiring.
 
@@ -266,7 +274,11 @@ Los tres análisis hacen la misma pregunta: **¿un conjunto de genes contiene m�
 
 2. **Filtro de grado:** solo los genes con al menos **5 vecinos** en la red AD (grado promedio de las réplicas) o en la red CT. Con pocos vecinos la medida es ruido: con 1 vecino en cada red solo puede valer 0 o 1.
 
-3. **Rewiring ajustado:** el cambio de vecinos depende del grado (los genes con más vecinos tienden a valores más bajos) y de la expresión. Se ajusta el modelo `cambio de vecinos ~ log(grado medio) + AveExpr`, y el **residuo** es el rewiring ajustado: cuánto se recablea un gen más (o menos) de lo esperado para su grado y su expresión.
+3. **Rewiring ajustado:** el cambio de vecinos depende del grado (los genes con más vecinos tienden a valores más bajos), de la expresión y del **ruido del gen**. Se ajusta el modelo `cambio de vecinos ~ ruido + log(grado medio) + AveExpr`, y el **residuo** es el rewiring ajustado: cuánto se recablea un gen más (o menos) de lo esperado para su ruido, su grado y su expresión.
+   - **Ruido del gen** (regla `gene_noise`, `config: de: noise`): el cambio de vecinos del gen entre las dos mitades sin personas en común de las redes del análisis 3, promediado en los 5 pares. Mide cuánto cambian sus vecinos solo por tener personas distintas. Sin este término, el ranking reflejaba sobre todo la inestabilidad de cada gen: en DLPFC, el cambio de vecinos promedio entre AD y CT (0.943) es casi igual al que hay entre dos mitades de AD (0.938).
+   - De dónde sale: DLPFC AD n = 140 (comparación con n = 141), HCN AD n = 85 (n = 94) y PCC AD n = 75 (n = 99). Con n más chico el ruido sale un poco más alto que en la comparación.
+   - **Mayo no tiene ruido** (no hay mitades de su n), así que TCX y CBE se ajustan sin ese término y van marcadas como no interpretables (`noise_interpretable = FALSE`) en todas las tablas. Falta buscarles una alternativa.
+   - El score anterior, sin el ruido, se guarda como `rewiring_adj_no_noise`.
 
 4. **Genes recableados** = el top 10% por rewiring ajustado. El rewiring ajustado ordena los genes **dentro de cada región**; no compara la magnitud del rewiring entre regiones, que la da el índice de rewiring (análisis 3).
 
@@ -321,13 +333,15 @@ La prueba del paso 5 usa los recableados del promedio (exactamente el 10% de los
 
 **Predicción:** **TCX tiene más rewiring que CBE.** Es decir, el índice de rewiring de TCX es **menor** que el de CBE: AD y CT se parecen menos en TCX.
 
-**Perspectiva metodológica:** TCX y CBE forman la comparación más limpia del diseño. Vienen de la misma cohorte (Mayo), con el mismo protocolo, y en su mayoría de los mismos donantes. Sus n en el análisis 1 son casi iguales (68 y 65), así que la comparación vale tanto con la J directa como con el índice de rewiring. Esto importa porque la curva de J_ref se calibra con ROSMAP, y aplicarla a Mayo supone que la reproducibilidad depende sobre todo del n. Con la J directa, la predicción no depende de ese supuesto.
+**Perspectiva metodológica:** TCX y CBE forman la comparación más limpia del diseño. Vienen de la misma cohorte (Mayo), con el mismo protocolo, y en su mayoría de los mismos donantes. Sus n en el análisis 1 son casi iguales (68 y 65), así que se pueden comparar con la J directa, sin J_ref.
 
 **Criterio, fijado de antemano:**
 - Se calcula el índice de rewiring de cada una de las 10 réplicas de TCX y de CBE.
 - **La predicción se cumple** si el índice promedio de TCX es menor que el de CBE y la diferencia entre las dos distribuciones de réplicas es significativa (Wilcoxon, p < 0.05).
 - El resultado se reporta se cumpla o no. Si no se cumple, se discute por qué.
 - La misma prueba se reporta también con la J directa.
+
+**Cambio respecto al registro (2026-12):** Mayo ya no tiene índice de rewiring (análisis 3: no hay mitades de su n, y la curva de ROSMAP daba índices > 1 en Mayo). La predicción se prueba **solo con la J directa**: se cumple si la J promedio de TCX es menor que la de CBE y Wilcoxon da p < 0.05. Advertencia: TCX tiene 3 personas más que CBE, y con la pendiente de ROSMAP (b ≈ 0.0006 por persona) eso sube su J en ≈ 0.0018, cerca del 80 % de la diferencia observada (0.0023). Lo que se observa (TCX con J mayor que CBE) puede ser casi todo efecto del n.
 
 **No hay predicción para las regiones de ROSMAP** (DLPFC, HCN, PCC). La literatura no da un orden claro de vulnerabilidad entre ellas, así que su orden se reporta como resultado exploratorio.
 
@@ -382,7 +396,7 @@ Todos están en `config/config.yaml`:
 | Hub de una red (análisis 5) | top 1% de los genes por PageRank sin pesos | `hubs: top_pagerank` |
 | Hub en AD (análisis 5) | en ≥ 8 de las 10 réplicas AD | `hubs: min_replicates` |
 | No hub en AD (análisis 5) | en ≤ 2 de las 10 réplicas AD | `hubs: max_replicates_lost` |
-| Predicción registrada (análisis 6) | TCX < CBE en el índice, Wilcoxon p < 0.05 | `prediction` |
+| Predicción registrada (análisis 6) | TCX < CBE en la J directa (registrada en el índice; Mayo ya no tiene índice), Wilcoxon p < 0.05 | `prediction` |
 | Genes de riesgo (análisis 7) | 55 genes de Bellenguez et al. (2022) | `risk_genes` |
 
 ### Pipeline
@@ -403,16 +417,16 @@ El pipeline está en Snakemake (`workflow/Snakefile`), con un entorno de conda p
 | Red consolidada (p < 0.05) | `aracne_consolidate` | `results/aracne/{design}/{table}/{network}/network.txt` | 175 |
 | Métricas de cada par de redes (J, ρ, NMI, grado medio) | `network_metrics` | `results/metrics/{design}/{table}.tsv` | 14 |
 | Curva J_ref(n), índice de rewiring, orden de regiones (análisis 2) y predicción registrada (análisis 6) | `rewiring_index` | `results/metrics/rewiring_index.tsv`, `reference_curve.tsv`, `region_order.tsv` y `prediction.tsv` | 4 |
-| Figura 1 (análisis 1 y 6) y paneles a–c de la Figura S3 | `plot_network_metrics` | `results/figures/figure1/` y `results/figures/figureS3_index_panels.rds` (temporal) | 1 carpeta |
+| Figura 1 (análisis 1 y 6) y paneles a–c de la Figura S2 | `plot_network_metrics` | `results/figures/figure1/` y `results/figures/figureS2_index_panels.rds` (temporal) | 1 carpeta |
 | Cambio de vecinos de cada gen (análisis 4) | `gene_rewiring` | `results/genes/rewiring/{region}.tsv` y `{region}_replicates.tsv` | 10 |
 | Recableados × DE, 4 grupos, sensibilidad, réplicas y recableados robustos (análisis 4) | `rewiring_vs_de` | `results/genes/rewiring_genes.tsv`, `rewiring_tests.tsv`, `rewiring_replicates.tsv` y `rewiring_robust.tsv` | 4 |
 | GO de los recableados no DE (análisis 4) | `go_rewired` | `results/genes/rewiring_go.tsv` | 1 |
 | Tipos de hub × DE (análisis 5) | `hubs` | `results/genes/hubs_genes.tsv` y `hubs_tests.tsv` | 2 |
 | Genes de riesgo (análisis 7) | `risk_genes` | `results/genes/risk_genes_tests.tsv` y `risk_genes_table.tsv` | 2 |
-| Figura 2 (análisis 4 y 5) y paneles d y e de la Figura S3 | `plot_networks_de` | `results/figures/figure2/` y `results/figures/figureS3_de_panels.rds` (temporal) | 1 carpeta |
-| Figura S3: curva J_ref (a), robustez del índice (b, c) y de rewiring vs DE (d, e) | `plot_figureS3` | `results/figures/figureS3/` | 1 carpeta |
+| Figura 2 (análisis 4 y 5) y paneles d y e de la Figura S2 | `plot_networks_de` | `results/figures/figure2/` y `results/figures/figureS2_de_panels.rds` (temporal) | 1 carpeta |
+| Figura S2: curva J_ref (a), robustez del índice (b, c) y de rewiring vs DE (d, e) | `plot_figureS2` | `results/figures/figureS2/` | 1 carpeta |
 
-**Figuras.** Cada figura tiene su carpeta en `results/figures/`, con la figura completa y un archivo por panel, en PDF y JPEG. Por ejemplo, `results/figures/figure1/` contiene `figure1.pdf` y los paneles `1b.pdf` … `1d.pdf`; el panel 1a (esquema del estudio) está hecho a mano: su original es `docs/figures/figure1a.pdf`, y `plot_network_metrics` lo inserta en la figura y lo copia a la carpeta como `1a.pdf`. Las reglas declaran solo la figura completa, nunca la carpeta, para que Snakemake no borre archivos que no hizo. La Figura S1 (demografía) la hace `plot_demographics`, y la Figura S2 (diagrama del diseño), `plot_experimental_design`. Con redes simuladas, las figuras van a `results/simulated/{escenario}/figures/`.
+**Figuras.** Cada figura tiene su carpeta en `results/figures/`, con la figura completa y un archivo por panel, en PDF y JPEG. Por ejemplo, `results/figures/figure1/` contiene `figure1.pdf` y los paneles `1b.pdf` … `1g.pdf`; el panel 1a (esquema del estudio) está hecho a mano: su original es `docs/figures/figure1a.pdf`, y `plot_network_metrics` lo inserta en la figura y lo copia a la carpeta como `1a.pdf`. Las reglas declaran solo la figura completa, nunca la carpeta, para que Snakemake no borre archivos que no hizo. La Figura S1 (demografía) la hace `plot_demographics`, y la Figura S2 (calibración y robustez), `plot_figureS2`. Con redes simuladas, las figuras van a `results/simulated/{escenario}/figures/`.
 
 La prueba común de los análisis 4, 5 y 7 está en `workflow/scripts/R/de_utils.R` (`overlap_test`).
 
@@ -427,11 +441,11 @@ snakemake network_comparisons networks_vs_de \
 ```
 
 Qué plantó la simulación en cada región y qué debe recuperar el pipeline (la lista de genes está en `truth_genes.tsv`):
-- **rewiring global** distinto por región, de mayor a menor TCX > DLPFC > HCN = PCC > CBE: el índice de rewiring debe seguir ese orden, y la predicción del análisis 6 debe cumplirse;
+- **rewiring global** distinto por región, de mayor a menor TCX > DLPFC > HCN = PCC > CBE: el índice de rewiring de ROSMAP y la J directa de Mayo deben seguir ese orden, y la predicción del análisis 6 debe cumplirse;
 - **10 genes DE arriba y 10 DE abajo** de los más DE pierden el 60% de sus enlaces y se conectan con genes DE de su misma dirección: el OR de recableados × DE del análisis 4 debe ser > 1;
 - **5 hubs ganados y 5 hubs perdidos**, elegidos sin relación con el DE: el análisis 5 debe encontrarlos como hubs ganados y perdidos, con OR × DE ≈ 1.
 
-En el escenario `null`, el índice debe ser ≈ 1 en todas las regiones, la predicción no debe cumplirse y ninguna prueba debe salir significativa.
+En el escenario `null`, el índice debe ser ≈ 1 en las regiones de ROSMAP, la predicción no debe cumplirse y ninguna prueba debe salir significativa.
 
 En las rutas de ARACNe:
 - `{design}` es `matched`, `equal_n` o `curve`;

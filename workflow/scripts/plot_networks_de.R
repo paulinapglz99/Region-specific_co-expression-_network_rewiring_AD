@@ -8,8 +8,8 @@
 #      only regions with some term at q < max_adj_p; bars = -log10(q)
 #   c. Hubs: fraction of DE genes among shared, gained and lost hubs, observed
 #      vs expected (null with the same expression)
-# Panels d and e of supplementary figure S3 (robustness of analysis 4), saved
-# as ggplot objects for plot_figureS3.R:
+# Panels d and e of supplementary figure S2 (robustness of analysis 4), saved
+# as ggplot objects for plot_figureS2.R:
 #   d. Odds ratio rewired x DE with the top 5%, 10% and 20% as "rewired"
 #   e. Odds ratio of each AD replicate, next to the one of the mean (top 10%)
 
@@ -140,7 +140,7 @@ save_figure(
 )
 
 
-# ---- Figure S3, panels d and e: robustness of analysis 4 --------------------
+# ---- Figure S2, panels d and e: robustness of analysis 4 --------------------
 
 or_axis <- list(
   geom_hline(yintercept = 1, linetype = "dashed", linewidth = PUB_LINE_WIDTH, colour = COL_NEUTRAL),
@@ -176,4 +176,4 @@ p_replicates <- ggplot(rewiring_replicates, aes(x = region, y = odds_ratio)) +
   labs(x = NULL) +
   theme_pub()
 
-saveRDS(list(d = p_thresholds, e = p_replicates), snakemake@output[["s3_panels"]])
+saveRDS(list(d = p_thresholds, e = p_replicates), snakemake@output[["s2_panels"]])

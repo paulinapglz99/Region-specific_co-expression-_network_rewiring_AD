@@ -30,12 +30,32 @@ subsampling:
     n: 90
     regions: [DLPFC, ACC, PCC]
 
-  # 3. Reproducibility curve: two disjoint subsamples of size n from one group
+  # 3. Reproducibility curve: two disjoint subsamples of size n from one group.
+  # DLPFC AD (289 donors) is the only group with several n up to the n of the
+  # DLPFC comparison (141): it gives the slope of the model. The other groups
+  # have one n, the largest their donors allow (half of the group): enough to
+  # set their level, given the common slope. Mayo has no curve.
   curve:
-    - {region: DLPFC, dx: AD, n: [60, 100, 140]} # calibration
-    - {region: DLPFC, dx: CT, n: [70]} # validation
-    - {region: ACC, dx: AD, n: [85]} # validation
-    - {region: PCC, dx: AD, n: [75]} # validation
+    - {region: DLPFC, dx: AD, n: [60, 100, 140]}
+    - {region: DLPFC, dx: CT, n: [70]}
+    - {region: ACC, dx: AD, n: [85]}
+    - {region: PCC, dx: AD, n: [75]}
+
+  # Model of J_ref: J(A, B) = a_group + b * n, a line per curve group with one
+  # slope b shared by all groups (rewiring_index.R). Groups with n >= min_n.
+  # reference: curve groups whose line gives J_ref(n) of each region (its AD
+  # group; with several, J_ref would be their mean). Regions left out (Mayo)
+  # have no rewiring index: they are compared with the direct J (their AD and
+  # CT n are almost equal).
+  # slope_sensitivity: J_ref of the groups with a single n is also computed with
+  # their slope this fraction lower and higher than b (common slope = assumption)
+  reference_model:
+    min_n: 50
+    reference:
+      DLPFC: [DLPFC_AD]
+      ACC: [ACC_AD]
+      PCC: [PCC_AD]
+    slope_sensitivity: 0.2
 
 # Folder with the networks to compare: networks in <network_source>/aracne/,
 # results in <network_source>/metrics/.
@@ -72,6 +92,19 @@ de:
   top_rewired: 0.10 # Analysis 4: "rewired" genes = top 10% by adjusted rewiring
   top_rewired_sensitivity: [0.05, 0.20] # Analysis 4: same test with these top fractions
   min_replicates: 8 # Analysis 4: robust rewired gene = in the top 10% in >= 8 of the 10 AD replicates
+  # Analysis 4: gene-level noise = neighbor change of each gene between the two
+  # disjoint halves (A vs B) of a curve table, mean over its replicates: how much
+  # a gene's neighbors change with no biological difference. The adjusted
+  # rewiring is corrected for it. Per region, the curve table used; its n should
+  # match the n of the region's AD vs CT networks (in brackets).
+  noise:
+    DLPFC: DLPFC_AD_n140 # 140 (141)
+    ACC: ACC_AD_n85 # 85 (94): largest possible with 171 AD donors
+    PCC: PCC_AD_n75 # 75 (99): largest possible with 150 AD donors
+  # Regions left out (Mayo: no curve networks) get the adjusted rewiring without
+  # the noise term, and are flagged in every output. Pending: an alternative
+  # noise for them
+  noise_not_interpretable: [TCX, CBE]
 
 # Overlap test of analyses 4, 5 and 7 (workflow/scripts/R/de_utils.R): labels
 # are shuffled among genes of the same stratum of expression (and degree)

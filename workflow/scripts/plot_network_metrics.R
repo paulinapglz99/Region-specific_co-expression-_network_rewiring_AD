@@ -5,15 +5,17 @@
 # Figure 1:
 #   a. Schematic made by hand (docs/figures/figure1a.pdf): not made here, it
 #      is inserted as an image and copied to the figure folder as 1a.pdf
-#   b. Rewiring index (matched n), regions ordered by mean index
-#   c. Network structure: Spearman rho of gene degree vs NMI of Leiden
+#   b. ROSMAP: rewiring index (matched n), ordered by mean
+#   c. Mayo: direct J (no J_ref for Mayo), with the Wilcoxon p of TCX vs CBE
+#   d. Network structure: Spearman rho of gene degree vs NMI of Leiden
 #      communities, AD vs CT (matched n)
-#   d. Mean degree: arrow from the CT network to the mean of the AD networks
-#   e. Overlap of the robust rewired genes (analysis 4) between pairs of
+#   e, f. Mean degree, ROSMAP (e) and Mayo (f): arrow from the CT network to
+#      the mean of the AD networks, same row order as b and c
+#   g. Overlap of the robust rewired genes (analysis 4) between pairs of
 #      regions: odds ratio (Fisher) within the genes tested in both regions
-# Panels a-c of supplementary figure S3 (robustness), saved as ggplot objects
-# for plot_figureS3.R, which joins them with those of plot_networks_de.R:
-#   a. Reference curve J_ref(n) (calibration)
+# Panels a-c of supplementary figure S2 (robustness), saved as ggplot objects
+# for plot_figureS2.R, which joins them with those of plot_networks_de.R:
+#   a. Reference curve: J(A, B) vs n, one line per group with a common slope
 #   b. Edge Jaccard AD vs CT (matched n), with the prediction on the direct J
 #   c. Rewiring index with n = 90 in every network (equal_n)
 
@@ -30,10 +32,11 @@ sink(log_file, type = "message")
 
 study_of <- unlist(snakemake@params[["study_of"]]) # region -> study
 
-index <- vroom(snakemake@input[["index"]], col_types = cols(design = "c", region = "c", replicate = "c", net_x = "c", net_y = "c", .default = "d")) |>
+index <- vroom(snakemake@input[["index"]], col_types = cols(design = "c", region = "c", replicate = "c", net_x = "c", net_y = "c", reference_group = "c", .default = "d")) |>
   mutate(study = study_of[region]) |>
   set_pub_levels()
-curve <- vroom(snakemake@input[["curve"]], col_types = cols(table = "c", group = "c", role = "c", replicate = "c", .default = "d"))
+curve <- vroom(snakemake@input[["curve"]], col_types = cols(table = "c", group = "c", in_model = "l", replicate = "c", .default = "d"))
+model <- vroom(snakemake@input[["model"]], col_types = cols(group = "c", reference_of = "c", .default = "d"))
 region_order <- vroom(snakemake@input[["order"]], col_types = cols(replicate = "c", order = "c", reference_order = "c", same_order = "l", .default = "d"))
 prediction <- vroom(snakemake@input[["prediction"]], col_types = cols(metric = "c", more_rewired = "c", less_rewired = "c", holds = "l", .default = "d"))
 genes <- vroom(snakemake@input[["genes"]], col_select = c(region, gene, robust_rewired), col_types = cols(region = "c", gene = "c", robust_rewired = "l")) |>
@@ -98,61 +101,97 @@ p_jaccard <- ggplot() +
   labs(y = "Edge Jaccard (J)") +
   theme_pub()
 
+# Reference curve: J(A, B) of two disjoint halves vs n. One line per group of
+# the model, all with the same slope (rewiring_index.R): solid over the n
+# measured in that group, dotted out to the n where it gives J_ref (it is
+# extrapolated there). Groups below min_n (Mayo) are drawn but not in the model
 curve_means <- curve |>
-  group_by(table, group, role, n) |>
+  group_by(table, group, in_model, n) |>
   summarise(jaccard = mean(jaccard), .groups = "drop") |>
-  # Validation labels: the smallest n above-left of its point, the rest below-right,
-  # so the labels of close points do not overlap
-  arrange(role, n) |>
-  group_by(role) |>
+  mutate(region = sub("_.*$", "", group), dx = sub("^.*_", "", group))
+used_n <- index |>
+  filter(!is.na(reference_group)) |>
+  tidyr::separate_longer_delim(reference_group, ",") |>
+  group_by(group = reference_group) |>
+  summarise(n_used_min = min(n), n_used_max = max(n), .groups = "drop")
+curve_lines <- model |>
+  left_join(used_n, by = "group") |>
   mutate(
-    label_hjust = if_else(row_number() == 1, 1.2, -0.2),
-    label_vjust = if_else(row_number() == 1, -0.6, 1.6)
-  ) |>
-  ungroup()
-p_curve <- ggplot(curve, aes(x = n, y = jaccard)) +
-  geom_smooth(
-    data = filter(curve, role == "calibration"),
-    method = "lm", formula = y ~ log(x), # same model as rewiring_index.R
-    se = FALSE, colour = INK_SECONDARY, linewidth = 0.4 # over the calibrated n only
+    region = sub("_.*$", "", group), dx = sub("^.*_", "", group),
+    n_used_min = coalesce(n_used_min, n_min), n_used_max = coalesce(n_used_max, n_max)
+  )
+line_at <- \(lines, from, to) mutate(lines, x = {{ from }}, xend = {{ to }}, y = intercept + slope * x, yend = intercept + slope * xend)
+measured <- line_at(curve_lines, n_min, n_max)
+extended <- bind_rows(
+  line_at(filter(curve_lines, n_used_max > n_max), n_max, n_used_max),
+  line_at(filter(curve_lines, n_used_min < n_min), n_used_min, n_min)
+)
+line_labels <- curve_lines |>
+  mutate(x = pmax(n_max, n_used_max), y = intercept + slope * x, label = relabel_regions(paste(region, dx)))
+region_colour <- \(x) unname(COL_REGION[relabel_regions(x)])
+p_curve <- ggplot() +
+  geom_segment(data = measured, aes(x = x, xend = xend, y = y, yend = yend, colour = region), linewidth = 0.5) +
+  geom_segment(data = extended, aes(x = x, xend = xend, y = y, yend = yend, colour = region), linewidth = 0.4, linetype = "dotted") +
+  geom_point(
+    data = filter(curve, in_model) |> mutate(region = sub("_.*$", "", group), dx = sub("^.*_", "", group)),
+    aes(x = n, y = jaccard, colour = region, shape = dx), size = 0.6, alpha = 0.5
   ) +
-  geom_point(aes(shape = role), size = 0.7, alpha = 0.6, colour = INK_SECONDARY) +
-  geom_point(data = curve_means, aes(shape = role), size = 1.6, fill = "white") +
-  geom_text(
-    data = filter(curve_means, role == "validation"),
-    aes(label = relabel_regions(sub("_", " ", group)), hjust = label_hjust, vjust = label_vjust), size = PUB_LABEL_SIZE
-  ) +
-  scale_shape_manual(values = c(calibration = 16, validation = 21), name = NULL) +
-  scale_x_continuous(limits = c(40, 145), breaks = c(60, 80, 100, 120, 140)) +
-  labs(x = "n", y = expression(J[ref](n))) +
+  geom_point(data = filter(curve_means, in_model), aes(x = n, y = jaccard, colour = region, shape = dx), size = 1.6) +
+  geom_point(data = filter(curve_means, !in_model), aes(x = n, y = jaccard), shape = 1, size = 1.6, colour = COL_NEUTRAL) +
+  geom_text(data = line_labels, aes(x = x, y = y, label = label, colour = region), hjust = -0.15, size = PUB_LABEL_SIZE) +
+  scale_colour_manual(values = setNames(region_colour(REGION_ORDER), REGION_ORDER), guide = "none") +
+  scale_shape_manual(values = c(AD = 16, CT = 17), labels = DX_LABELS, name = NULL) +
+  scale_x_continuous(limits = c(55, 165), breaks = seq(60, 140, 20)) +
+  labs(x = "n (donors per network)", y = "J(A, B), two disjoint halves") +
+  coord_cartesian(clip = "off") +
   theme_pub() +
   theme(legend.position = "inside", legend.position.inside = c(0.02, 0.98), legend.justification = c(0, 1))
 
-# Regions as rows, ordered by mean index within each study (top = least rewired)
-index_summary <- matched |>
-  group_by(study, region) |>
-  summarise(mean = mean(index), sd = sd(index), .groups = "drop")
-index_rows <- index_summary |> arrange(study, mean) |> pull(region) |> as.character()
-p_index <- ggplot(mutate(matched, region = factor(region, levels = index_rows)), aes(y = region)) +
-  geom_vline(xintercept = 1, linetype = "dashed", linewidth = PUB_LINE_WIDTH, colour = COL_NEUTRAL) +
-  geom_point(aes(x = index, colour = region), position = position_jitter(width = 0, height = 0.12, seed = 1), size = 0.9, alpha = 0.6) +
-  geom_errorbar(
-    data = mutate(index_summary, region = factor(region, levels = index_rows)),
-    aes(xmin = mean - sd, xmax = mean + sd), width = 0, linewidth = 0.6, orientation = "y"
-  ) +
-  geom_point(
-    data = mutate(index_summary, region = factor(region, levels = index_rows)),
-    aes(x = mean, fill = region), shape = 21, size = 1.6, stroke = 0.4, colour = INK
-  ) +
-  scale_colour_manual(values = COL_REGION, guide = "none") +
-  scale_fill_manual(values = COL_REGION, guide = "none") +
-  facet_grid(study ~ ., scales = "free_y", space = "free_y") +
-  labs(x = expression("Rewiring index, " * J(AD, CT) / J[ref](n)), y = NULL) +
-  theme_pub() +
-  # No study strips: the gap between the facets separates ROSMAP (top) and Mayo
-  theme(strip.text.y = element_blank())
+# Panel b, two parts with the same layout, one row per region, ordered by mean
+# within each study (top = AD and CT most alike, bottom = most rewired):
+#   top, ROSMAP: rewiring index (regions with a reference group)
+#   bottom, Mayo: direct J (no J_ref for Mayo; AD and CT n almost equal), with
+#   the Wilcoxon p of the registered prediction (TCX vs CBE)
+row_order <- \(data, x) data |>
+  group_by(region) |>
+  summarise(mean = mean({{ x }}), .groups = "drop") |>
+  arrange(mean) |>
+  pull(region) |>
+  as.character()
+dot_interval <- function(data, x, rows) {
+  data <- mutate(data, region = factor(region, levels = rows))
+  summary <- data |>
+    group_by(region) |>
+    summarise(mean = mean({{ x }}), sd = sd({{ x }}), .groups = "drop")
+  ggplot(data, aes(y = region)) +
+    geom_point(aes(x = {{ x }}, colour = region), position = position_jitter(width = 0, height = 0.12, seed = 1), size = 0.9, alpha = 0.6) +
+    geom_errorbar(data = summary, aes(xmin = mean - sd, xmax = mean + sd), width = 0, linewidth = 0.6, orientation = "y") +
+    geom_point(data = summary, aes(x = mean, fill = region), shape = 21, size = 1.6, stroke = 0.4, colour = INK) +
+    scale_colour_manual(values = COL_REGION, guide = "none") +
+    scale_fill_manual(values = COL_REGION, guide = "none") +
+    labs(y = NULL) +
+    theme_pub()
+}
 
-# Same region order as with matched n: goes in the legend of Figure S3
+with_index <- filter(matched, !is.na(index)) |> droplevels()
+without_index <- filter(matched, is.na(index)) |> droplevels()
+index_rows <- row_order(with_index, index)
+p_index_rosmap <- dot_interval(with_index, index, index_rows) +
+  geom_vline(xintercept = 1, linetype = "dashed", linewidth = PUB_LINE_WIDTH, colour = COL_NEUTRAL) +
+  labs(x = expression("Rewiring index, " * J(AD, CT) / J[ref](n)))
+
+# Registered prediction: bracket between the two rows, right of the points
+pred_j <- prediction[prediction$metric == "jaccard", ]
+mayo_rows <- row_order(without_index, jaccard)
+bracket_x <- max(without_index$jaccard) + 0.06 * diff(range(without_index$jaccard))
+p_jaccard_mayo <- dot_interval(without_index, jaccard, mayo_rows) +
+  annotate("segment", x = bracket_x, xend = bracket_x, y = 1, yend = 2, linewidth = PUB_LINE_WIDTH) +
+  annotate("text", x = bracket_x, y = 1.5, label = sprintf("p = %.2g", pred_j$p), hjust = -0.15, size = PUB_LABEL_SIZE) +
+  scale_x_continuous(expand = expansion(mult = c(0.05, 0.35))) +
+  labs(x = "Edge Jaccard, J(AD, CT)")
+
+
+# Same region order as with matched n: goes in the legend of Figure S2
 message(
   "equal_n: same region order as with matched n in ", sum(region_order$same_order), " of ",
   nrow(region_order), " replicates (mean Kendall tau = ", round(mean(region_order$kendall_tau), 2), ")"
@@ -181,29 +220,36 @@ p_structure <- ggplot(matched, aes(x = spearman_degree, y = nmi, colour = region
 
 # Density: arrow from the CT network to the mean of the 10 AD networks, with
 # the AD replicates as small points (same row order as panel b)
+# One panel per study (e: ROSMAP, f: Mayo), same x axis so they compare
 degree_summary <- matched |>
   group_by(study, region) |>
-  summarise(ct = first(mean_degree_y), ad = mean(mean_degree_x), .groups = "drop") |>
-  mutate(region = factor(region, levels = index_rows))
-p_degree <- ggplot(mutate(matched, region = factor(region, levels = index_rows)), aes(y = region)) +
-  geom_segment(
-    data = degree_summary, aes(x = ct, xend = ad, yend = region),
-    arrow = arrow(length = unit(1.5, "mm"), type = "closed"), linewidth = 0.5, colour = COL_NEUTRAL
-  ) +
-  geom_point(aes(x = mean_degree_x, colour = "AD"), position = position_jitter(width = 0, height = 0.12, seed = 1), size = 0.8, alpha = 0.5) +
-  geom_point(data = degree_summary, aes(x = ct, colour = "CT"), size = 2.5) +
-  geom_point(data = degree_summary, aes(x = ad, colour = "AD"), size = 2.5) +
-  scale_colour_dx(breaks = DX_ORDER) +
-  guides(colour = guide_legend(override.aes = list(size = 3, alpha = 1))) +
-  facet_grid(study ~ ., scales = "free_y", space = "free_y") +
-  labs(x = "Mean degree", y = NULL) +
-  theme_pub() +
-  # Legend inside, in the empty upper-left corner (low degrees of the ROSMAP rows)
-  theme(
-    strip.text.y = element_blank(), legend.title = element_blank(), # no study strips, as in panel b
-    legend.position = "inside", legend.position.inside = c(0.02, 0.98), legend.justification = c(0, 1),
-    legend.direction = "vertical", legend.key.size = unit(3, "mm")
-  )
+  summarise(ct = first(mean_degree_y), ad = mean(mean_degree_x), .groups = "drop")
+degree_limits <- range(c(matched$mean_degree_x, degree_summary$ct))
+degree_panel <- function(rows, legend) {
+  data <- filter(matched, region %in% rows) |> mutate(region = factor(region, levels = rows))
+  summary <- filter(degree_summary, region %in% rows) |> mutate(region = factor(region, levels = rows))
+  ggplot(data, aes(y = region)) +
+    geom_segment(
+      data = summary, aes(x = ct, xend = ad, yend = region),
+      arrow = arrow(length = unit(1.5, "mm"), type = "closed"), linewidth = 0.5, colour = COL_NEUTRAL
+    ) +
+    geom_point(aes(x = mean_degree_x, colour = "AD"), position = position_jitter(width = 0, height = 0.12, seed = 1), size = 0.8, alpha = 0.5) +
+    geom_point(data = summary, aes(x = ct, colour = "CT"), size = 2.5) +
+    geom_point(data = summary, aes(x = ad, colour = "AD"), size = 2.5) +
+    scale_colour_dx(breaks = DX_ORDER, guide = if (legend) "legend" else "none") +
+    guides(colour = if (legend) guide_legend(override.aes = list(size = 3, alpha = 1)) else "none") +
+    scale_x_continuous(limits = degree_limits, expand = expansion(mult = 0.05)) +
+    labs(x = "Mean degree", y = NULL) +
+    theme_pub() +
+    # Legend inside, in the empty upper-left corner (low degrees of the ROSMAP rows)
+    theme(
+      legend.title = element_blank(),
+      legend.position = "inside", legend.position.inside = c(0.02, 0.98), legend.justification = c(0, 1),
+      legend.direction = "vertical", legend.key.size = unit(3, "mm")
+    )
+}
+p_degree_rosmap <- degree_panel(index_rows, legend = TRUE)
+p_degree_mayo <- degree_panel(mayo_rows, legend = FALSE)
 
 # Overlap of the robust rewired genes between each pair of regions. Universe:
 # genes tested in both regions (degree filter of analysis 4). Fisher's exact
@@ -241,7 +287,8 @@ p_overlap <- ggplot(overlap_plot, aes(x = region_x, y = region_y)) +
   geom_tile(data = filter(overlap_plot, !diagonal), aes(fill = odds_ratio), colour = "white", linewidth = 0.5) +
   geom_tile(data = filter(overlap_plot, diagonal), fill = "grey92", colour = "white", linewidth = 0.5) +
   geom_text(aes(label = label, fontface = if_else(diagonal, "bold", "plain")), size = PUB_LABEL_SIZE) +
-  scale_fill_gradient(low = "white", high = NPG[["red"]], limits = c(1, NA), name = "Odds ratio") +
+  # Odds ratio < 1 (fewer shared genes than expected) drawn as white, like 1
+  scale_fill_gradient(low = "white", high = NPG[["red"]], limits = c(1, NA), oob = scales::squish, name = "Odds ratio") +
   coord_equal() +
   labs(x = NULL, y = NULL) +
   theme_pub() +
@@ -270,16 +317,22 @@ p_schematic <- wrap_elements(full = grid::rasterGrob(schematic, interpolate = TR
 dir.create(dirname(snakemake@output[["figure"]]), showWarnings = FALSE, recursive = TRUE)
 invisible(file.copy(schematic_file, file.path(dirname(snakemake@output[["figure"]]), "1a.pdf"), overwrite = TRUE))
 
-# Rows: schematic | rewiring index (main panel); structure | density | overlap
-# of rewired genes between regions
-figure <- (p_schematic | p_index) / ((p_structure | p_degree | p_overlap) + plot_layout(widths = c(1.15, 1, 1))) +
+# Rows: schematic | b over c (rewiring); structure | e over f (density) |
+# overlap of rewired genes between regions. Stacked panels: heights in
+# proportion to their regions, so all rows have the same height
+n_rows <- c(length(index_rows), length(mayo_rows))
+rewiring <- (p_index_rosmap / p_jaccard_mayo) + plot_layout(heights = n_rows)
+density <- (p_degree_rosmap / p_degree_mayo) + plot_layout(heights = n_rows)
+figure <- (p_schematic | rewiring) / ((p_structure | density | p_overlap) + plot_layout(widths = c(1.15, 1, 1))) +
   plot_layout(heights = c(1.15, 1)) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(size = PUB_TAG_SIZE, face = "bold"))
 save_figure(
-  figure, list(b = p_index, c = p_structure, d = p_degree, e = p_overlap),
-  dir = dirname(snakemake@output[["figure"]]), id = "1", height = 135
+  figure,
+  list(b = p_index_rosmap, c = p_jaccard_mayo, d = p_structure, e = p_degree_rosmap, f = p_degree_mayo, g = p_overlap),
+  dir = dirname(snakemake@output[["figure"]]), id = "1", height = 135,
+  panel_height = c(b = 50, c = 35, d = 70, e = 50, f = 35, g = 70)
 )
 
-# Panels a-c of Figure S3
-saveRDS(list(a = p_curve, b = p_jaccard, c = p_equal_n), snakemake@output[["s3_panels"]])
+# Panels a-c of Figure S2
+saveRDS(list(a = p_curve, b = p_jaccard, c = p_equal_n), snakemake@output[["s2_panels"]])

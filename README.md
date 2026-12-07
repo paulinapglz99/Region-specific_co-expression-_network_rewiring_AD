@@ -64,7 +64,7 @@ Do not change the rest: it is the study design (the `prediction` block was regis
    ```
    snakemake networks_equal_n --sdm conda --cores N --resources mem_gb=M --keep-going --rerun-incomplete
    ```
-7. Everything else (Figures 1, S1, S2 and S3):
+7. Everything else (Figures 1, 2, S1 and S2):
    ```
    snakemake --sdm conda --cores N
    ```

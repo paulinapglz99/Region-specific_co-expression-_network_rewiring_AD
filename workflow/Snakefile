@@ -101,13 +101,12 @@ rule all:
             filename=FILES["filename"],
         ),
         "results/figures/figureS1/figureS1.pdf",
-        "results/figures/figureS2/figureS2.pdf",
         NETWORKS_MATCHED,
         NETWORKS_CURVE,
         NETWORKS_EQUAL_N,
         f"{NET}/figures/figure1/figure1.pdf",
         f"{NET}/figures/figure2/figure2.pdf",
-        f"{NET}/figures/figureS3/figureS3.pdf",
+        f"{NET}/figures/figureS2/figureS2.pdf",
         f"{NET}/genes/risk_genes_tests.tsv",
 
 
@@ -221,20 +220,6 @@ rule plot_demographics:
         diagnoses=config["diagnoses"],
     script:
         "scripts/plot_demographics.R"
-
-
-# Diagram of the study design: Figure S2 (one panel)
-rule plot_experimental_design:
-    input:
-        theme="workflow/scripts/R/theme_pub.R",
-    output:
-        figure="results/figures/figureS2/figureS2.pdf",
-    log:
-        "logs/plot_experimental_design.log",
-    conda:
-        "envs/plots_r.yaml"
-    script:
-        "scripts/plot_experimental_design.R"
 
 
 # ---- Subsampling (docs/experimental_design.md) ------------------------------
@@ -498,6 +483,7 @@ rule rewiring_index:
     output:
         index=f"{NET}/metrics/rewiring_index.tsv",
         curve=f"{NET}/metrics/reference_curve.tsv",
+        model=f"{NET}/metrics/reference_model.tsv",
         order=f"{NET}/metrics/region_order.tsv",
         prediction=f"{NET}/metrics/prediction.tsv",
     log:
@@ -505,8 +491,10 @@ rule rewiring_index:
     conda:
         "envs/data_wr.yaml"
     params:
-        # Calibration group of the curve = its first entry, e.g. DLPFC_AD
-        calibration=f"{SUB['curve'][0]['region']}_{SUB['curve'][0]['dx']}",
+        # Model of J_ref: groups with n >= min_n, curve group of each region
+        min_n=SUB["reference_model"]["min_n"],
+        reference=SUB["reference_model"]["reference"],
+        slope_sensitivity=SUB["reference_model"]["slope_sensitivity"],
         equal_n_regions=SUB["equal_n"]["regions"],
         more_rewired=config["prediction"]["more_rewired"],
         less_rewired=config["prediction"]["less_rewired"],
@@ -516,24 +504,25 @@ rule rewiring_index:
 
 
 # Figure 1 (analyses 1-3 and 6), with the whole figure and one file per panel:
-# {NET}/figures/figure1/figure1.pdf, 1b.pdf... and panels a-c of Figure S3
+# {NET}/figures/figure1/figure1.pdf, 1b.pdf... and panels a-c of Figure S2
 # Panel 1a is made by hand and saved in the same folder: never declare the
 # folder as output, or Snakemake would delete it
 rule plot_network_metrics:
     input:
         index=f"{NET}/metrics/rewiring_index.tsv",
         curve=f"{NET}/metrics/reference_curve.tsv",
+        model=f"{NET}/metrics/reference_model.tsv",
         order=f"{NET}/metrics/region_order.tsv",
         prediction=f"{NET}/metrics/prediction.tsv",
-        # Panel 1f: robust rewired genes of each region (analysis 4)
+        # Panel 1g: robust rewired genes of each region (analysis 4)
         genes=f"{NET}/genes/rewiring_genes.tsv",
         # Panel 1a, made by hand. Edit this file: the figure is rebuilt from it
         schematic="docs/figures/figure1a.pdf",
         theme="workflow/scripts/R/theme_pub.R",
     output:
         figure=f"{NET}/figures/figure1/figure1.pdf",
-        # Panels a-c of Figure S3, as ggplot objects (rule plot_figureS3)
-        s3_panels=temp(f"{NET}/figures/figureS3_index_panels.rds"),
+        # Panels a-c of Figure S2, as ggplot objects (rule plot_figureS2)
+        s2_panels=temp(f"{NET}/figures/figureS2_index_panels.rds"),
     log:
         f"{NET}/metrics/logs/plot_network_metrics.log",
     conda:
@@ -570,6 +559,28 @@ rule gene_rewiring:
         "scripts/gene_rewiring.R"
 
 
+# Analysis 4, step 2: gene-level noise, neighbor change between the two disjoint
+# halves of the region's curve table (config de: noise)
+rule gene_noise:
+    input:
+        networks=lambda w: expand(
+            f"{NET}/aracne/curve/{config['de']['noise'][w.region]}/{{rep}}_{{half}}/network.txt",
+            rep=reps("curve"),
+            half=["A", "B"],
+        ),
+        network_utils="workflow/scripts/R/network_utils.R",
+    output:
+        f"{NET}/genes/rewiring/{{region}}_noise.tsv",
+    log:
+        f"{NET}/genes/logs/gene_noise_{{region}}.log",
+    conda:
+        "envs/network_analysis.yaml"
+    params:
+        table=lambda w: config["de"]["noise"][w.region],
+    script:
+        "scripts/gene_noise.R"
+
+
 # Analysis 4: rewired genes x DE, four groups of genes, sensitivity and stability
 rule rewiring_vs_de:
     input:
@@ -577,6 +588,9 @@ rule rewiring_vs_de:
         replicates=expand(
             f"{NET}/genes/rewiring/{{region}}_replicates.tsv", region=REGIONS
         ),
+        # Only regions with a noise table (config de: noise); the rest are
+        # adjusted without the noise term
+        noise=expand(f"{NET}/genes/rewiring/{{region}}_noise.tsv", region=list(config["de"]["noise"])),
         de_utils="workflow/scripts/R/de_utils.R",
     output:
         genes=f"{NET}/genes/rewiring_genes.tsv",
@@ -592,6 +606,7 @@ rule rewiring_vs_de:
         top_rewired=config["de"]["top_rewired"],
         sensitivity=config["de"]["top_rewired_sensitivity"],
         min_replicates=config["de"]["min_replicates"],
+        noise_not_interpretable=config["de"]["noise_not_interpretable"],
         n_perm=config["permutation"]["n"],
         strata=config["permutation"]["strata"],
         seed=config["permutation"]["seed"],
@@ -669,7 +684,7 @@ rule risk_genes:
 
 
 # Figure 2 (analyses 4 and 5): whole figure and one file per panel; and
-# panels d and e of Figure S3 (robustness of analysis 4)
+# panels d and e of Figure S2 (robustness of analysis 4)
 rule plot_networks_de:
     input:
         rewiring_tests=f"{NET}/genes/rewiring_tests.tsv",
@@ -679,8 +694,8 @@ rule plot_networks_de:
         theme="workflow/scripts/R/theme_pub.R",
     output:
         figure=f"{NET}/figures/figure2/figure2.pdf",
-        # Panels d and e of Figure S3, as ggplot objects (rule plot_figureS3)
-        s3_panels=temp(f"{NET}/figures/figureS3_de_panels.rds"),
+        # Panels d and e of Figure S2, as ggplot objects (rule plot_figureS2)
+        s2_panels=temp(f"{NET}/figures/figureS2_de_panels.rds"),
     log:
         f"{NET}/genes/logs/plot_networks_de.log",
     conda:
@@ -692,19 +707,19 @@ rule plot_networks_de:
         "scripts/plot_networks_de.R"
 
 
-# Figure S3: calibration curve J_ref(n) (a), robustness of the rewiring index
+# Figure S2: calibration curve J_ref(n) (a), robustness of the rewiring index
 # (b, c) and of the comparison between rewiring and DE (d, e). Joins the panels
 # of the two rules above
-rule plot_figureS3:
+rule plot_figureS2:
     input:
-        index_panels=f"{NET}/figures/figureS3_index_panels.rds",
-        de_panels=f"{NET}/figures/figureS3_de_panels.rds",
+        index_panels=f"{NET}/figures/figureS2_index_panels.rds",
+        de_panels=f"{NET}/figures/figureS2_de_panels.rds",
         theme="workflow/scripts/R/theme_pub.R",
     output:
-        figure=f"{NET}/figures/figureS3/figureS3.pdf",
+        figure=f"{NET}/figures/figureS2/figureS2.pdf",
     log:
-        f"{NET}/figures/logs/plot_figureS3.log",
+        f"{NET}/figures/logs/plot_figureS2.log",
     conda:
         "envs/plots_r.yaml"
     script:
-        "scripts/plot_figureS3.R"
+        "scripts/plot_figureS2.R"
