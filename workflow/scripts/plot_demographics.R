@@ -133,7 +133,7 @@ plot_upset <- function(s, title = NULL) {
     theme(axis.text.x = element_blank(), axis.ticks.x = element_blank())
 
   matrix <- ggplot(dots, aes(combo, region)) +
-    geom_line(data = filter(dots, present), aes(group = combo), linewidth = 0.5) +
+    geom_line(data = filter(dots, present), aes(group = combo), linewidth = PUB_MAX_LINE_WIDTH) +
     geom_point(aes(colour = present), size = 2.2) +
     scale_colour_manual(values = c(`TRUE` = INK, `FALSE` = "grey85"), guide = "none") +
     labs(x = NULL, y = NULL) +

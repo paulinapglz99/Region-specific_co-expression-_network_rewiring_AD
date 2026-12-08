@@ -130,7 +130,7 @@ line_labels <- curve_lines |>
   mutate(x = pmax(n_max, n_used_max), y = intercept + slope * x, label = relabel_regions(paste(region, dx)))
 region_colour <- \(x) unname(COL_REGION[relabel_regions(x)])
 p_curve <- ggplot() +
-  geom_segment(data = measured, aes(x = x, xend = xend, y = y, yend = yend, colour = region), linewidth = 0.5) +
+  geom_segment(data = measured, aes(x = x, xend = xend, y = y, yend = yend, colour = region), linewidth = PUB_MAX_LINE_WIDTH) +
   geom_segment(data = extended, aes(x = x, xend = xend, y = y, yend = yend, colour = region), linewidth = 0.4, linetype = "dotted") +
   geom_point(
     data = filter(curve, in_model) |> mutate(region = sub("_.*$", "", group), dx = sub("^.*_", "", group)),
@@ -165,7 +165,7 @@ dot_interval <- function(data, x, rows) {
     summarise(mean = mean({{ x }}), sd = sd({{ x }}), .groups = "drop")
   ggplot(data, aes(y = region)) +
     geom_point(aes(x = {{ x }}, colour = region), position = position_jitter(width = 0, height = 0.12, seed = 1), size = 0.9, alpha = 0.6) +
-    geom_errorbar(data = summary, aes(xmin = mean - sd, xmax = mean + sd), width = 0, linewidth = 0.6, orientation = "y") +
+    geom_errorbar(data = summary, aes(xmin = mean - sd, xmax = mean + sd), width = 0, linewidth = PUB_MAX_LINE_WIDTH, orientation = "y") +
     geom_point(data = summary, aes(x = mean, fill = region), shape = 21, size = 1.6, stroke = 0.4, colour = INK) +
     scale_colour_manual(values = COL_REGION, guide = "none") +
     scale_fill_manual(values = COL_REGION, guide = "none") +
@@ -231,7 +231,7 @@ degree_panel <- function(rows, legend) {
   ggplot(data, aes(y = region)) +
     geom_segment(
       data = summary, aes(x = ct, xend = ad, yend = region),
-      arrow = arrow(length = unit(1.5, "mm"), type = "closed"), linewidth = 0.5, colour = COL_NEUTRAL
+      arrow = arrow(length = unit(1.5, "mm"), type = "closed"), linewidth = PUB_MAX_LINE_WIDTH, colour = COL_NEUTRAL
     ) +
     geom_point(aes(x = mean_degree_x, colour = "AD"), position = position_jitter(width = 0, height = 0.12, seed = 1), size = 0.8, alpha = 0.5) +
     geom_point(data = summary, aes(x = ct, colour = "CT"), size = 2.5) +
@@ -284,8 +284,8 @@ overlap_plot <- bind_rows(overlap, diagonal) |>
     diagonal = region_x == region_y
   )
 p_overlap <- ggplot(overlap_plot, aes(x = region_x, y = region_y)) +
-  geom_tile(data = filter(overlap_plot, !diagonal), aes(fill = odds_ratio), colour = "white", linewidth = 0.5) +
-  geom_tile(data = filter(overlap_plot, diagonal), fill = "grey92", colour = "white", linewidth = 0.5) +
+  geom_tile(data = filter(overlap_plot, !diagonal), aes(fill = odds_ratio), colour = "white", linewidth = PUB_MAX_LINE_WIDTH) +
+  geom_tile(data = filter(overlap_plot, diagonal), fill = "grey92", colour = "white", linewidth = PUB_MAX_LINE_WIDTH) +
   geom_text(aes(label = label, fontface = if_else(diagonal, "bold", "plain")), size = PUB_LABEL_SIZE) +
   # Odds ratio < 1 (fewer shared genes than expected) drawn as white, like 1
   scale_fill_gradient(low = "white", high = NPG[["red"]], limits = c(1, NA), oob = scales::squish, name = "Odds ratio") +

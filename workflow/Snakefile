@@ -109,6 +109,7 @@ rule all:
         f"{NET}/figures/figure2/figure2.pdf",
         f"{NET}/figures/figureS2/figureS2.pdf",
         f"{NET}/figures/figureS3/figureS3.pdf",
+        f"{NET}/figures/figureS4/figureS4.pdf",
         f"{NET}/genes/risk_genes_tests.tsv",
 
 
@@ -188,6 +189,35 @@ rule download_tfs:
         """
 
 
+# Arial for the figures (config fonts); fails if the installer changed
+FONTS = expand(
+    "{dir}/{file}",
+    dir=config["fonts"]["dir"],
+    file=["Arial.TTF", "Arialbd.TTF", "Ariali.TTF", "Arialbi.TTF"],
+)
+
+
+rule install_fonts:
+    output:
+        FONTS,
+    log:
+        "logs/install_fonts.log",
+    conda:
+        "envs/fonts.yaml"
+    params:
+        url=config["fonts"]["url"],
+        md5=config["fonts"]["md5"],
+        dir=config["fonts"]["dir"],
+    shell:
+        """
+        mkdir -p {params.dir}
+        curl -fsSL {params.url:q} -o {params.dir}/arial32.exe 2> {log:q}
+        echo "{params.md5}  {params.dir}/arial32.exe" | md5sum -c - >> {log:q} 2>&1
+        7z e -y -o{params.dir} {params.dir}/arial32.exe '*.TTF' >> {log:q} 2>&1
+        rm {params.dir}/arial32.exe
+        """
+
+
 # Samples of one region and diagnosis, one per donor (highest RIN)
 rule select_samples:
     input:
@@ -225,6 +255,7 @@ rule plot_demographics:
             study=STUDIES,
         ),
         theme="workflow/scripts/R/theme_pub.R",
+        fonts=FONTS,
     output:
         # Only the whole figure is declared, never the folder: Snakemake empties
         # declared folders, and figure folders can hold panels made by hand
@@ -538,6 +569,7 @@ rule plot_network_metrics:
         # Panel 1a, made by hand. Edit this file: the figure is rebuilt from it
         schematic="docs/figures/figure1a.pdf",
         theme="workflow/scripts/R/theme_pub.R",
+        fonts=FONTS,
     output:
         figure=f"{NET}/figures/figure1/figure1.pdf",
         # Panels a-c of Figure S2, as ggplot objects (rule plot_figureS2)
@@ -799,6 +831,7 @@ rule plot_figure2:
         rewiring_tests=f"{NET}/genes/rewiring_tests.tsv",
         rewiring_replicates=f"{NET}/genes/rewiring_replicates.tsv",
         theme="workflow/scripts/R/theme_pub.R",
+        fonts=FONTS,
         ego_plot="workflow/scripts/R/ego_plot.R",
     output:
         figure=f"{NET}/figures/figure2/figure2.pdf",
@@ -824,6 +857,7 @@ rule plot_figureS3:
         neighbors=f"{NET}/modules/example_neighbors.tsv",
         membership=expand(f"{NET}/modules/{{region}}_membership.tsv", region=REGIONS),
         theme="workflow/scripts/R/theme_pub.R",
+        fonts=FONTS,
         ego_plot="workflow/scripts/R/ego_plot.R",
     output:
         figure=f"{NET}/figures/figureS3/figureS3.pdf",
@@ -902,6 +936,32 @@ rule regulators_summary:
         "scripts/regulators_summary.R"
 
 
+# Figure S4: TFs among the rewired genes, msVIPER and activity vs severity
+rule plot_figureS4:
+    input:
+        tf_rewiring=f"{NET}/regulators/tf_rewiring.tsv",
+        regulators=f"{NET}/regulators/regulators.tsv",
+        clinical=f"{NET}/regulators/tf_clinical.tsv",
+        # Panel e: activity of every sample in the example region and its donors
+        activity=f"{NET}/regulators/{config['regulators']['example']['region']}_activity.tsv",
+        samples=f"results/samples/{config['regulators']['example']['region']}_AD.tsv",
+        clinical_metadata=[c["file"] for c in config["regulators"]["clinical"].values()],
+        theme="workflow/scripts/R/theme_pub.R",
+        fonts=FONTS,
+    output:
+        figure=f"{NET}/figures/figureS4/figureS4.pdf",
+    log:
+        f"{NET}/figures/logs/plot_figureS4.log",
+    conda:
+        "envs/plots_r.yaml"
+    params:
+        study_of=STUDY_OF,
+        example=config["regulators"]["example"],
+        clinical=config["regulators"]["clinical"],
+    script:
+        "scripts/plot_figureS4.R"
+
+
 # Figure S2: calibration curve J_ref(n) (a), robustness of the rewiring index
 # (b, c) and of the comparison between rewiring and DE (d, e). Joins the panels
 # of the two rules above
@@ -910,6 +970,7 @@ rule plot_figureS2:
         index_panels=f"{NET}/figures/figureS2_index_panels.rds",
         de_panels=f"{NET}/figures/figureS2_de_panels.rds",
         theme="workflow/scripts/R/theme_pub.R",
+        fonts=FONTS,
     output:
         figure=f"{NET}/figures/figureS2/figureS2.pdf",
     log:

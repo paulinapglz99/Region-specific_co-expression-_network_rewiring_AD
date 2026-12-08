@@ -3,7 +3,7 @@
 # Figure S3: neighbours of the example gene of Figure 2d (config modules:
 # example) in the other regions, one ego network per region (as Figure 2d):
 # CT neighbours lost in AD (blue) and kept (grey), AD neighbours gained (red),
-# each coloured by its CT module of that region.
+# each coloured by its CT module of that region. Without gene names (table T5).
 
 library(dplyr)
 library(purrr)
@@ -36,8 +36,10 @@ panels <- map(regions, \(r) {
   ego <- ego_layout(ego, fills)
   message(example_symbol, " in ", r, ": ", nrow(ego), " neighbours")
   print(count(ego, class, group), n = Inf)
-  ego_plot(ego, fills, example_symbol, REGION_LABELS[[r]], label_size = PUB_BASE_SIZE - 2.5,
-           point_size = 1.3, legend_position = "bottom", legend_wrap = 60)
+  # No gene names: up to 105 neighbours do not fit at 7 pt in a quarter page.
+  # The neighbours of every region are in supplementary table T5
+  ego_plot(ego, fills, example_symbol, REGION_LABELS[[r]], show_labels = FALSE,
+           point_size = 1.6, legend_position = "bottom", legend_wrap = 40)
 }) |>
   set_names(letters[seq_along(regions)])
 

@@ -1,0 +1,6 @@
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - curl=8.23.0
+  - p7zip=16.02 # extracts the fonts from Microsoft's installer without running it

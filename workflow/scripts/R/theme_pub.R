@@ -10,13 +10,41 @@ library(ggplot2)
 
 
 # ---- Fonts and sizes --------------------------------------------------------
+# OUP artwork guidance: Arial, text >= 7 pt at print size, lines 0.25-1 pt.
 
-PUB_FONT <- "sans" # e.g. "Helvetica" or "Arial" if the journal asks for it
-PUB_BASE_SIZE <- 7 # pt; most journals want 5-8 pt at final print size
+# Arial from the folder of rule install_fonts (config fonts: dir), added to the
+# fonts fontconfig already knows. Must run before the first plot is drawn.
+# No silent fallback to another font.
+PUB_FONT <- "Arial"
+local({
+  font_dir <- normalizePath("resources/fonts", mustWork = FALSE)
+  if (!file.exists(file.path(font_dir, "Arial.TTF"))) {
+    stop("Arial not found in ", font_dir, ": run rule install_fonts")
+  }
+  conf <- file.path(tempdir(), "fonts.conf")
+  writeLines(c(
+    '<?xml version="1.0"?>', '<!DOCTYPE fontconfig SYSTEM "fonts.dtd">', "<fontconfig>",
+    sprintf('  <include ignore_missing="yes">%s</include>', file.path(Sys.getenv("CONDA_PREFIX"), "etc/fonts/fonts.conf")),
+    sprintf("  <dir>%s</dir>", font_dir),
+    sprintf("  <cachedir>%s</cachedir>", file.path(tempdir(), "fontconfig")),
+    "</fontconfig>"
+  ), conf)
+  Sys.setenv(FONTCONFIG_FILE = conf)
+})
+
+PUB_BASE_SIZE <- 7 # pt; the smallest text of any figure
 PUB_TITLE_SIZE <- 8 # pt; panel titles
 PUB_TAG_SIZE <- 9 # pt; panel letters (a, b, c...)
-PUB_LINE_WIDTH <- 0.3 # mm; axis lines and ticks
-PUB_LABEL_SIZE <- (PUB_BASE_SIZE - 1) / .pt # geom_text() size (in mm)
+PUB_LINE_WIDTH <- 0.3 # ggplot linewidth (x 2.13 = pt): 0.64 pt; axis lines and ticks
+PUB_MAX_LINE_WIDTH <- 0.45 # ggplot linewidth: 0.96 pt, the thickest line allowed
+PUB_LABEL_SIZE <- PUB_BASE_SIZE / .pt # geom_text() size (in mm)
+
+# Text and lines drawn by geoms follow the same rules as the theme
+update_geom_defaults("text", list(family = PUB_FONT, size = PUB_LABEL_SIZE))
+update_geom_defaults("label", list(family = PUB_FONT, size = PUB_LABEL_SIZE))
+for (geom in c("line", "path", "segment", "errorbar", "linerange", "pointrange", "smooth", "hline", "vline")) {
+  update_geom_defaults(geom, list(linewidth = PUB_MAX_LINE_WIDTH))
+}
 
 INK <- "black"
 INK_SECONDARY <- "grey30"
@@ -157,7 +185,9 @@ save_pub <- function(plot, file, width = "double", height = 120) {
 
   ggsave(
     paste0(base, ".pdf"), plot,
-    width = width, height = height, units = "mm", device = cairo_pdf
+    width = width, height = height, units = "mm", device = cairo_pdf,
+    # Plotmath (subscripts, Greek letters, minus signs) in Arial too
+    symbolfamily = grDevices::cairoSymbolFont(PUB_FONT, usePUA = FALSE)
   )
   ggsave(
     paste0(base, ".jpeg"), plot,

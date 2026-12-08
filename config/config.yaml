@@ -190,6 +190,17 @@ regulators:
     Mayo:
       file: resources/metadata/RNAseq_Harmonization_Mayo_combined_metadata.csv
       variables: {Braak: Braak}
+  # Figure S4e: the TF with the lowest p for this variable in this region
+  example: {region: DLPFC, variable: MMSE}
+
+# Figure font: Arial (OUP artwork guidance: Arial, Times New Roman, Courier or
+# Symbol). Rule install_fonts downloads Microsoft's core-fonts installer for
+# Arial (the one ttf-mscorefonts-installer uses), checks its md5 and extracts
+# the .ttf files into dir; theme_pub.R points fontconfig at that folder.
+fonts:
+  url: https://downloads.sourceforge.net/project/corefonts/the%20fonts/final/arial32.exe
+  md5: 9637df0e91703179f0723ec095a36cb5
+  dir: resources/fonts
 
 # ARACNe-AP (https://github.com/califano-lab/ARACNe-AP)
 # Rule install_aracne downloads this commit and builds the jar with `ant main`

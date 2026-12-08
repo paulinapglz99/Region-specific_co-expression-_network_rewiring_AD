@@ -88,6 +88,14 @@ p_core <- ggplot(core, aes(region, symbol)) +
 
 # ---- b. CT modules ------------------------------------------------------------
 
+shorten_label <- function(x, width) {
+  vapply(x, \(term) {
+    if (nchar(term) <= width) return(term)
+    cut <- substr(term, 1, width)
+    paste0(sub("[ ,-]+[^ ,-]*$", "", cut), "\u2026")
+  }, "", USE.NAMES = FALSE)
+}
+
 # Label: top GO term; two modules of one region with the same term are numbered
 # by size (ego_plot.R)
 mods <- module_labels(modules) |>
@@ -116,7 +124,9 @@ p_modules <- ggplot(mods, aes(region, label)) +
   scale_size_area(max_size = 3, breaks = c(0.5, 1, 2), name = "Rewired genes\n(odds ratio)") +
   scale_shape_manual(values = c(`FALSE` = 1, `TRUE` = 16), labels = c(`FALSE` = "q ≥ 0.05", `TRUE` = "q < 0.05"),
                      name = NULL, na.translate = FALSE) +
-  scale_y_discrete(labels = \(x) vapply(strwrap(x, 50, simplify = FALSE), paste, "", collapse = "\n")) +
+  # One line per term (two-line names overlap at 7 pt): long names are cut at a
+  # word and end in "..."; the full names are in table T2
+  scale_y_discrete(labels = \(x) shorten_label(x, 48)) +
   facet_grid(. ~ study, scales = "free_x", space = "free_x") +
   labs(x = NULL, y = NULL) +
   guides(
@@ -127,7 +137,7 @@ p_modules <- ggplot(mods, aes(region, label)) +
   ) +
   theme_pub() +
   no_axis_lines +
-  theme(axis.text.y = element_text(size = PUB_BASE_SIZE - 1, lineheight = 0.75),
+  theme(axis.text.y = element_text(size = PUB_BASE_SIZE, lineheight = 0.8),
         axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5),
         legend.position = "right", legend.justification = "top", legend.box = "vertical",
         strip.text = element_blank()) # cohorts: the gap between columns
@@ -140,7 +150,7 @@ de <- rewiring_tests |>
          region = factor(region, levels = rev(levels(region))))
 
 p_de <- ggplot(de, aes(y = region)) +
-  geom_segment(aes(x = expected, xend = observed, yend = region), colour = COL_NEUTRAL, linewidth = 0.5) +
+  geom_segment(aes(x = expected, xend = observed, yend = region), colour = COL_NEUTRAL, linewidth = PUB_MAX_LINE_WIDTH) +
   geom_point(aes(x = expected), shape = 21, fill = "white", colour = INK, size = 1.6) +
   geom_point(aes(x = observed, fill = region, alpha = noise_interpretable), shape = 21, size = 2.2, colour = INK) +
   geom_text(aes(x = pmax(observed, expected), label = if_else(p_adj < 0.05, "*", "")),
@@ -180,7 +190,7 @@ p_counts <- ggplot(counts, aes(n, region, fill = class)) +
   facet_grid(study ~ ., scales = "free_y", space = "free_y") +
   labs(x = paste(example_symbol, "neighbours"), y = NULL) +
   theme_pub() +
-  theme(strip.text.y = element_text(angle = 0), legend.position = "bottom")
+  theme(strip.text.y = element_text(angle = 0), legend.position = "none") # colours: legend of the ego network
 
 p_example <- (p_ego | p_counts) + plot_layout(widths = c(2.8, 1))
 
@@ -194,7 +204,7 @@ top <- (p_core | (p_modules / wrap_elements(full = p_de + theme(plot.margin = ma
                     plot_layout(heights = c(4.6, 1)))) +
   plot_layout(widths = c(1.25, 2.6))
 figure <- (top / wrap_elements(full = p_example)) +
-  plot_layout(heights = c(1.85, 1.15)) +
+  plot_layout(heights = c(1.7, 1.3)) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(size = PUB_TAG_SIZE, face = "bold"))
 
