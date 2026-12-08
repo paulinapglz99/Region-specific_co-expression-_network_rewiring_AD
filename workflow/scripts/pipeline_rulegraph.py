@@ -55,7 +55,6 @@ BLOCKS = {
             "module_summary",
             "gene_neighbors",
             "hubs",
-            "risk_genes",
             "plot_figure2",
         ],
     ),

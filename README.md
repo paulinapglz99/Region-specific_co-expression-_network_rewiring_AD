@@ -4,7 +4,7 @@
 
 Measure how Alzheimer's disease (AD) changes gene co-expression networks in five brain regions (DLPFC, HCN, PCC, TCX and CBE; HCN, the head of the caudate nucleus, is coded `ACC` in the AMP-AD data and in this pipeline), in a way that is comparable between regions, and relate those changes to differential expression and to known AD biology.
 
-The full design is in [`docs/experimental_design.md`](docs/experimental_design.md).
+The design of the paper is in [`docs/paper_design.md`](docs/paper_design.md) and the methods in [`docs/methods.md`](docs/methods.md).
 
 ## Requirements
 
@@ -56,7 +56,7 @@ Do not change the rest: it is the study design (the `prediction` block was regis
    ```
    snakemake networks_matched networks_curve --sdm conda --cores N --resources mem_gb=M --keep-going --rerun-incomplete
    ```
-5. Figure 2 and risk genes (they need only the matched networks):
+5. Figure 2 and hubs (they need only the matched networks):
    ```
    snakemake networks_vs_de --sdm conda --cores N
    ```
@@ -64,7 +64,7 @@ Do not change the rest: it is the study design (the `prediction` block was regis
    ```
    snakemake networks_equal_n --sdm conda --cores N --resources mem_gb=M --keep-going --rerun-incomplete
    ```
-7. Everything else (Figures 1, 2, S1 and S2):
+7. Everything else (Figures 1, 2 and S1–S4):
    ```
    snakemake --sdm conda --cores N
    ```
@@ -75,7 +75,7 @@ If a run is interrupted, run `snakemake --unlock` and repeat the same command: S
 
 ![Rule graph of the pipeline](docs/figures/pipeline_rulegraph.png)
 
-Grey: data and subsampling. Dark blue: ARACNe-AP networks. Light blue: rewiring between AD and CT (analyses 1–3 and 6). Green: networks vs differential expression and AD risk genes (analyses 4, 5 and 7). The analyses are summarized in [`docs/analisis.md`](docs/analisis.md).
+Grey: data and subsampling. Dark blue: ARACNe-AP networks. Light blue: rewiring between AD and CT (analyses 1–3 and 6). Green: networks vs differential expression, CT modules and hubs (analyses 4 and 5). The figures and their captions are described in [`docs/paper_design.md`](docs/paper_design.md).
 
 To redraw the graph after changing the pipeline: `python workflow/scripts/pipeline_rulegraph.py` (needs Graphviz).
 
@@ -85,11 +85,9 @@ To redraw the graph after changing the pipeline: `python workflow/scripts/pipeli
 config/
   config.yaml          parameters of every analysis
   synapse_files.tsv    Synapse files to download
-  ad_risk_genes.tsv    AD risk genes (Bellenguez et al., 2022)
 docs/
-  experimental_design.md   study design and methods
-  analisis.md              summary table of the analyses
-  paper_design.md          figures, panels and captions
+  paper_design.md          current design: figures, supplementary tables and captions
+  methods.md, methods.tex  methods draft for the manuscript
   figures/                 design diagrams, pipeline graph and the hand-made panel 1a
 workflow/
   Snakefile            all rules

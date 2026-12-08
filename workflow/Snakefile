@@ -110,7 +110,7 @@ rule all:
         f"{NET}/figures/figureS2/figureS2.pdf",
         f"{NET}/figures/figureS3/figureS3.pdf",
         f"{NET}/figures/figureS4/figureS4.pdf",
-        f"{NET}/genes/risk_genes_tests.tsv",
+        f"{NET}/genes/hubs_tests.tsv",
 
 
 # Run one design at a time, e.g.: snakemake networks_matched --sdm conda --cores 4
@@ -135,11 +135,11 @@ rule network_comparisons:
         f"{NET}/figures/figure1/figure1.pdf",
 
 
-# Rewired genes, CT modules, DE and risk genes, and Figure 2 (analyses 4, 5 and 7)
+# Rewired genes, CT modules, DE and hubs, and Figure 2 (analyses 4 and 5)
 rule networks_vs_de:
     input:
         f"{NET}/figures/figure2/figure2.pdf",
-        f"{NET}/genes/risk_genes_tests.tsv",
+        f"{NET}/genes/hubs_tests.tsv",
 
 
 # Files of the study a region comes from
@@ -584,7 +584,7 @@ rule plot_network_metrics:
         "scripts/plot_network_metrics.R"
 
 
-# ---- Rewired genes, CT modules, DE and risk genes (analyses 4, 5, 7, Figure 2)
+# ---- Rewired genes, CT modules, DE and hubs (analyses 4, 5, Figure 2)
 # Inputs: the matched networks (analysis 1), the curve networks (gene-level
 # noise and module reference) and the DE tables. Outputs in {NET}/genes/ and
 # {NET}/modules/
@@ -775,28 +775,6 @@ rule hubs:
         seed=config["permutation"]["seed"],
     script:
         "scripts/hubs.R"
-
-
-# Analysis 7: AD risk genes among the rewired genes and the gained and lost hubs
-rule risk_genes:
-    input:
-        risk=config["risk_genes"],
-        rewiring=f"{NET}/genes/rewiring_genes.tsv",
-        hubs=f"{NET}/genes/hubs_genes.tsv",
-        de_utils="workflow/scripts/R/de_utils.R",
-    output:
-        tests=f"{NET}/genes/risk_genes_tests.tsv",
-        table=f"{NET}/genes/risk_genes_table.tsv",
-    log:
-        f"{NET}/genes/logs/risk_genes.log",
-    conda:
-        "envs/data_wr.yaml"
-    params:
-        n_perm=config["permutation"]["n"],
-        strata=config["permutation"]["strata"],
-        seed=config["permutation"]["seed"],
-    script:
-        "scripts/risk_genes.R"
 
 
 # Panel 2d: neighbours of one gene of the shared core in CT and in each AD

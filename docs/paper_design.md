@@ -153,7 +153,7 @@ Guía de artwork de OUP:
 
 1. **Revista objetivo:** confirmar los anchos de columna y el número de figuras.
 2. **Tablas S2–S5:** armarlas como hojas de Excel. A la tabla S4 le falta la columna de símbolo del gen (hoy solo tiene el Ensembl ID) y el módulo de CT de cada vecino.
-3. **Hubs y genes de riesgo de AD:** están calculados (`genes/hubs_*.tsv`, `genes/risk_genes_*.tsv`) pero no tienen figura ni tabla. Los genes de riesgo no se enriquecen en ninguna región (q = 1). Decidir si se mencionan en el texto.
+3. **Hubs:** están calculados (`genes/hubs_*.tsv`) pero no tienen figura ni tabla. Decidir si se mencionan en el texto o se quitan del pipeline.
 
 ## Decisiones tomadas
 
@@ -161,6 +161,6 @@ Guía de artwork de OUP:
 - **Sin redes nuevas.** La referencia de cohesión de los módulos sale de las mitades AD de la curva de J_ref, no de mitades CT, que habrían pedido 60 redes. Mayo queda sin referencia.
 - **Mayo sin índice de rewiring:** se compara con la J directa, porque sus grupos son muy chicos para tener mitades.
 - **Enriquecimiento funcional** solo por módulo de CT (GO BP).
-- **Genes de riesgo:** solo los 55 genes de los 42 loci nuevos de Bellenguez et al. (2022).
+- **Genes de riesgo de AD:** se quitaron del pipeline (2026-12-08). Con los 55 genes de los 42 loci nuevos de Bellenguez et al. (2022) no había enriquecimiento en ninguna región (q = 1).
 - **Validación con redes simuladas:** prueba interna del código, sin figura.
 - **Sin red consenso ni control de densidad por top-k enlaces:** ningún análisis los usa, y las Figuras 1e–f muestran la densidad.

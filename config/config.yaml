@@ -156,12 +156,6 @@ hubs:
   min_replicates: 8 # hub in AD = hub in >= 8 of the 10 AD replicates
   max_replicates_lost: 2 # not hub in AD = hub in <= 2 of the 10 (3-7: not classified)
 
-# Analysis 7: AD risk genes. Tier 1 and Tier 2 prioritized genes of the 42 new
-# loci of Bellenguez et al. (2022), Nat Genet 54:412-436, Supplementary Table 20.
-# Decision: only these genes. The 33 previously known loci (APOE, BIN1, CLU,
-# TREM2...) are not in that table and are not included.
-risk_genes: config/ad_risk_genes.tsv
-
 # Human transcription factors: Lambert et al. (2018), Cell 172:650-665, database
 # v1.01 (humantfs.ccbr.utoronto.ca). Rule download_tfs saves it with this md5;
 # the regulators of Figure 3 are the genes with "Is TF?" == "Yes" (1,639).
