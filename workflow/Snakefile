@@ -100,6 +100,7 @@ rule all:
             category=FILES["category"],
             filename=FILES["filename"],
         ),
+        config["tfs"]["file"],
         "results/figures/figureS1/figureS1.pdf",
         NETWORKS_MATCHED,
         NETWORKS_CURVE,
@@ -107,6 +108,7 @@ rule all:
         f"{NET}/figures/figure1/figure1.pdf",
         f"{NET}/figures/figure2/figure2.pdf",
         f"{NET}/figures/figureS2/figureS2.pdf",
+        f"{NET}/figures/figureS3/figureS3.pdf",
         f"{NET}/genes/risk_genes_tests.tsv",
 
 
@@ -132,7 +134,7 @@ rule network_comparisons:
         f"{NET}/figures/figure1/figure1.pdf",
 
 
-# Networks vs DE and risk genes, and their figure (analyses 4, 5 and 7)
+# Rewired genes, CT modules, DE and risk genes, and Figure 2 (analyses 4, 5 and 7)
 rule networks_vs_de:
     input:
         f"{NET}/figures/figure2/figure2.pdf",
@@ -167,6 +169,23 @@ rule download_synapse:
     # pip --user install in ~/.local/bin) would otherwise run instead
     shell:
         '"$CONDA_PREFIX/bin/synapse" get {params.syn_id} --downloadLocation resources/{wildcards.category} > {log:q} 2>&1'
+
+
+# Human transcription factors (Lambert et al. 2018); fails if the file changed
+rule download_tfs:
+    output:
+        protected(config["tfs"]["file"]),
+    log:
+        "logs/download_tfs.log",
+    params:
+        url=config["tfs"]["url"],
+        md5=config["tfs"]["md5"],
+    shell:
+        """
+        curl -fsSL {params.url:q} -o {output:q}.tmp 2> {log:q}
+        echo "{params.md5}  {output}.tmp" | md5sum -c - >> {log:q} 2>&1
+        mv {output:q}.tmp {output:q}
+        """
 
 
 # Samples of one region and diagnosis, one per donor (highest RIN)
@@ -533,9 +552,10 @@ rule plot_network_metrics:
         "scripts/plot_network_metrics.R"
 
 
-# ---- Networks vs DE and risk genes (analyses 4, 5 and 7) ---------------------
-# Inputs: the matched networks (analysis 1) and the DE tables.
-# Outputs in {NET}/genes/
+# ---- Rewired genes, CT modules, DE and risk genes (analyses 4, 5, 7, Figure 2)
+# Inputs: the matched networks (analysis 1), the curve networks (gene-level
+# noise and module reference) and the DE tables. Outputs in {NET}/genes/ and
+# {NET}/modules/
 
 
 # Analysis 4, step 1: neighbor change of each gene, AD_repk vs CT_all
@@ -614,14 +634,53 @@ rule rewiring_vs_de:
         "scripts/rewiring_vs_de.R"
 
 
-# Analysis 4: GO enrichment of the "rewired only" genes of each region
-rule go_rewired:
+# Figure 2b, step 1: Leiden modules of CT_all and their cohesion in each AD
+# network (observed); modules of each curve half and their cohesion in the other
+# half (reference, and the CT check where config modules: reference_check has one)
+def module_reference_tables(region):
+    tables = {}
+    for kind in ["reference", "reference_check"]:
+        if region in config["modules"][kind]:
+            tables[kind] = config["modules"][kind][region]
+    return tables
+
+
+rule ct_modules:
     input:
-        genes=f"{NET}/genes/rewiring_genes.tsv",
+        networks=lambda w: [f for f in NET_MATCHED if f"/matched/{w.region}/" in f],
+        reference=lambda w: [
+            f.replace("results/aracne", f"{NET}/aracne", 1)
+            for table in module_reference_tables(w.region).values()
+            for f in NETWORKS_CURVE
+            if f"/curve/{table}/" in f
+        ],
+        utils="workflow/scripts/R/network_utils.R",
     output:
-        f"{NET}/genes/rewiring_go.tsv",
+        membership=f"{NET}/modules/{{region}}_membership.tsv",
+        cohesion=f"{NET}/modules/{{region}}_cohesion.tsv",
+        reference=f"{NET}/modules/{{region}}_reference.tsv",
     log:
-        f"{NET}/genes/logs/go_rewired.log",
+        f"{NET}/modules/logs/ct_modules_{{region}}.log",
+    conda:
+        "envs/network_analysis.yaml"
+    threads: 4
+    params:
+        resolution=config["communities"]["resolution"],
+        seed=config["communities"]["seed"],
+        min_size=config["modules"]["min_size"],
+        tables=lambda w: module_reference_tables(w.region),
+    script:
+        "scripts/ct_modules.R"
+
+
+# Figure 2b, step 2: GO enrichment of each CT module (label = top term)
+rule module_go:
+    input:
+        membership=f"{NET}/modules/{{region}}_membership.tsv",
+    output:
+        f"{NET}/modules/{{region}}_go.tsv",
+    log:
+        f"{NET}/modules/logs/module_go_{{region}}.log",
     conda:
         "envs/enrichment.yaml"
     params:
@@ -630,7 +689,32 @@ rule go_rewired:
         max_size=config["go"]["max_size"],
         max_adj_p=config["go"]["adj_pvalue"],
     script:
-        "scripts/go_rewired.R"
+        "scripts/module_go.R"
+
+
+# Figure 2b, step 3: one row per module, with its label, its loss of cohesion
+# in AD compared with the reference and the test of rewired genes in it
+rule module_summary:
+    input:
+        membership=expand(f"{NET}/modules/{{region}}_membership.tsv", region=REGIONS),
+        cohesion=expand(f"{NET}/modules/{{region}}_cohesion.tsv", region=REGIONS),
+        reference=expand(f"{NET}/modules/{{region}}_reference.tsv", region=REGIONS),
+        go=expand(f"{NET}/modules/{{region}}_go.tsv", region=REGIONS),
+        genes=f"{NET}/genes/rewiring_genes.tsv",
+        de_utils="workflow/scripts/R/de_utils.R",
+    output:
+        f"{NET}/modules/modules.tsv",
+    log:
+        f"{NET}/modules/logs/module_summary.log",
+    conda:
+        "envs/data_wr.yaml"
+    params:
+        max_adj_p=config["go"]["adj_pvalue"],
+        n_perm=config["permutation"]["n"],
+        strata=config["permutation"]["strata"],
+        seed=config["permutation"]["seed"],
+    script:
+        "scripts/module_summary.R"
 
 
 # Analysis 5: shared, gained and lost hubs, and hub type x DE
@@ -683,28 +767,139 @@ rule risk_genes:
         "scripts/risk_genes.R"
 
 
-# Figure 2 (analyses 4 and 5): whole figure and one file per panel; and
-# panels d and e of Figure S2 (robustness of analysis 4)
-rule plot_networks_de:
+# Panel 2d: neighbours of one gene of the shared core in CT and in each AD
+# network, every region (config modules: example)
+rule gene_neighbors:
     input:
+        networks=NET_MATCHED,
+        utils="workflow/scripts/R/network_utils.R",
+    output:
+        f"{NET}/modules/example_neighbors.tsv",
+    log:
+        f"{NET}/modules/logs/gene_neighbors.log",
+    conda:
+        "envs/network_analysis.yaml"
+    params:
+        gene=config["modules"]["example"]["gene"],
+        min_replicates=config["modules"]["example"]["min_replicates"],
+        max_replicates_lost=config["modules"]["example"]["max_replicates_lost"],
+    script:
+        "scripts/gene_neighbors.R"
+
+
+# Figure 2 (analysis 4 and CT modules): whole figure and one file per panel;
+# and panels d and e of Figure S2 (robustness of analysis 4)
+rule plot_figure2:
+    input:
+        genes=f"{NET}/genes/rewiring_genes.tsv",
+        modules=f"{NET}/modules/modules.tsv",
+        # Panel d: neighbours of the example gene, and the CT modules of its region
+        neighbors=f"{NET}/modules/example_neighbors.tsv",
+        example_membership=f"{NET}/modules/{config['modules']['example']['region']}_membership.tsv",
         rewiring_tests=f"{NET}/genes/rewiring_tests.tsv",
         rewiring_replicates=f"{NET}/genes/rewiring_replicates.tsv",
-        go=f"{NET}/genes/rewiring_go.tsv",
-        hubs_tests=f"{NET}/genes/hubs_tests.tsv",
         theme="workflow/scripts/R/theme_pub.R",
+        ego_plot="workflow/scripts/R/ego_plot.R",
     output:
         figure=f"{NET}/figures/figure2/figure2.pdf",
         # Panels d and e of Figure S2, as ggplot objects (rule plot_figureS2)
         s2_panels=temp(f"{NET}/figures/figureS2_de_panels.rds"),
     log:
-        f"{NET}/genes/logs/plot_networks_de.log",
+        f"{NET}/figures/logs/plot_figure2.log",
     conda:
         "envs/plots_r.yaml"
     params:
         study_of=STUDY_OF,
-        max_adj_p=config["go"]["adj_pvalue"],
+        core_min_regions=config["modules"]["core_min_regions"],
+        example_region=config["modules"]["example"]["region"],
     script:
-        "scripts/plot_networks_de.R"
+        "scripts/plot_figure2.R"
+
+
+# Figure S3: ego network of the example gene of Figure 2d in the other regions
+rule plot_figureS3:
+    input:
+        genes=f"{NET}/genes/rewiring_genes.tsv",
+        modules=f"{NET}/modules/modules.tsv",
+        neighbors=f"{NET}/modules/example_neighbors.tsv",
+        membership=expand(f"{NET}/modules/{{region}}_membership.tsv", region=REGIONS),
+        theme="workflow/scripts/R/theme_pub.R",
+        ego_plot="workflow/scripts/R/ego_plot.R",
+    output:
+        figure=f"{NET}/figures/figureS3/figureS3.pdf",
+    log:
+        f"{NET}/figures/logs/plot_figureS3.log",
+    conda:
+        "envs/plots_r.yaml"
+    params:
+        example_region=config["modules"]["example"]["region"],
+    script:
+        "scripts/plot_figureS3.R"
+
+
+# ---- Transcription factors (Figure 3) ------------------------------------------
+
+# Regulons of the TFs in the CT_all network of one region, msVIPER AD vs CT and
+# VIPER activity of every sample
+rule msviper:
+    input:
+        network=f"{NET}/aracne/matched/{{region}}/CT_all/network.txt",
+        expression_ad="results/expression/{region}_AD.tsv",
+        expression_ct="results/expression/{region}_CT.tsv",
+        tfs=config["tfs"]["file"],
+    output:
+        regulons=f"{NET}/regulators/{{region}}_regulons.tsv",
+        msviper=f"{NET}/regulators/{{region}}_msviper.tsv",
+        activity=f"{NET}/regulators/{{region}}_activity.tsv",
+    log:
+        f"{NET}/regulators/logs/msviper_{{region}}.log",
+    threads: 8
+    conda:
+        "envs/viper.yaml"
+    params:
+        min_regulon=config["regulators"]["min_regulon"],
+        n_perm=config["regulators"]["n_perm"],
+        seed=config["regulators"]["seed"],
+    script:
+        "scripts/msviper.R"
+
+
+# All regions: TFs among the rewired genes (3a), TF table with activity, DE and
+# rewiring (3b, 3c), targets of the TFs in the CT modules (3d), activity vs
+# severity within AD (3e)
+rule regulators_summary:
+    input:
+        msviper=expand(f"{NET}/regulators/{{region}}_msviper.tsv", region=REGIONS),
+        regulons=expand(f"{NET}/regulators/{{region}}_regulons.tsv", region=REGIONS),
+        activity=expand(f"{NET}/regulators/{{region}}_activity.tsv", region=REGIONS),
+        genes=f"{NET}/genes/rewiring_genes.tsv",
+        membership=expand(f"{NET}/modules/{{region}}_membership.tsv", region=REGIONS),
+        modules=f"{NET}/modules/modules.tsv",
+        samples=expand("results/samples/{region}_AD.tsv", region=REGIONS),
+        clinical=[c["file"] for c in config["regulators"]["clinical"].values()],
+        tfs=config["tfs"]["file"],
+        de=DE_FILES,
+        de_utils="workflow/scripts/R/de_utils.R",
+    output:
+        tf_rewiring=f"{NET}/regulators/tf_rewiring.tsv",
+        regulators=f"{NET}/regulators/regulators.tsv",
+        tf_modules=f"{NET}/regulators/tf_modules.tsv",
+        clinical=f"{NET}/regulators/tf_clinical.tsv",
+    log:
+        f"{NET}/regulators/logs/regulators_summary.log",
+    conda:
+        "envs/data_wr.yaml"
+    params:
+        study_of=STUDY_OF,
+        max_adj_p=config["regulators"]["max_adj_p"],
+        clinical=config["regulators"]["clinical"],
+        de_max_adj_p=config["de"]["adj_pvalue"],
+        fold_change=config["de"]["fold_change"],
+        n_perm=config["permutation"]["n"],
+        strata=config["permutation"]["strata"],
+        seed=config["permutation"]["seed"],
+    script:
+        "scripts/regulators_summary.R"
 
 
 # Figure S2: calibration curve J_ref(n) (a), robustness of the rewiring index

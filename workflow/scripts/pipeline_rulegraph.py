@@ -44,15 +44,19 @@ BLOCKS = {
         "#4DBBD5",
         ["network_metrics", "rewiring_index", "plot_network_metrics", "plot_figureS2"],
     ),
-    "B and C: networks vs DE (4, 5, 7)": (
+    "B and C: rewired genes, CT modules, DE (4, 5, 7)": (
         "#00A087",
         [
             "gene_rewiring",
+            "gene_noise",
             "rewiring_vs_de",
-            "go_rewired",
+            "ct_modules",
+            "module_go",
+            "module_summary",
+            "gene_neighbors",
             "hubs",
             "risk_genes",
-            "plot_networks_de",
+            "plot_figure2",
         ],
     ),
 }

@@ -1,5 +1,5 @@
 # Supplementary figure S2: calibration and robustness of the main results.
-# Joins the panels that plot_network_metrics.R and plot_networks_de.R save as
+# Joins the panels that plot_network_metrics.R and plot_figure2.R save as
 # ggplot objects (no titles: what each one shows goes in the figure legend):
 #   a. Reference curve J_ref(n) (calibration)
 #   b. Edge Jaccard AD vs CT (matched n), with the prediction on the direct J

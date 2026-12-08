@@ -14,7 +14,7 @@
 #   g. Overlap of the robust rewired genes (analysis 4) between pairs of
 #      regions: odds ratio (Fisher) within the genes tested in both regions
 # Panels a-c of supplementary figure S2 (robustness), saved as ggplot objects
-# for plot_figureS2.R, which joins them with those of plot_networks_de.R:
+# for plot_figureS2.R, which joins them with those of plot_figure2.R:
 #   a. Reference curve: J(A, B) vs n, one line per group with a common slope
 #   b. Edge Jaccard AD vs CT (matched n), with the prediction on the direct J
 #   c. Rewiring index with n = 90 in every network (equal_n)

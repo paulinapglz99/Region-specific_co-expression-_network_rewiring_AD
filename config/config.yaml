@@ -71,10 +71,39 @@ network_source: results
 # their own DE tables (same rows, fewer genes): results/simulated/DE
 de_source: resources/DE
 
-# Communities for the NMI: Leiden (modularity objective), undirected and unweighted
+# Communities for the NMI and the CT modules of Figure 2b: Leiden (modularity
+# objective), undirected and unweighted
 communities:
   resolution: 1
   seed: 2026 # Leiden is stochastic: fixed seed, same partition every run
+
+# Figure 2: CT modules and genes rewired in several regions. No new networks.
+# Observed: modules found in CT_all (matched design); cohesion in each AD_rep
+# divided by their cohesion in CT_all. Reference: the same, between the two
+# disjoint halves of a curve table (modules found in A, cohesion in B, and B in
+# A): what sampling alone takes away. Cohesion of a module in a network = among
+# the edges that touch its genes, the fraction with both ends in the module.
+modules:
+  min_size: 50 # modules with fewer genes are not tested or drawn
+  core_min_regions: 3 # panel 2a: genes robustly rewired in >= this many regions
+  # Curve table used as reference per region (same tables as the gene-level
+  # noise; n in brackets vs the n of the region's AD vs CT networks). Regions
+  # left out (Mayo: no curve networks) have no reference and are flagged
+  reference:
+    DLPFC: DLPFC_AD_n140 # 140 (141)
+    ACC: ACC_AD_n85 # 85 (94)
+    PCC: PCC_AD_n75 # 75 (99)
+  # Check only (log of module_summary): reference from CT halves, where they exist
+  reference_check:
+    DLPFC: DLPFC_CT_n70
+  # Panel 2d: neighbours of one gene of the shared core (panel 2a) in CT and AD.
+  # Neighbour in AD = in >= min_replicates of the 10 AD networks; lost = CT
+  # neighbour in <= max_replicates_lost of them (in between: not drawn)
+  example:
+    gene: ENSG00000198743 # SLC5A3, robustly rewired in 4 regions
+    region: ACC # drawn as an ego network (HCN); every region in the bar chart
+    min_replicates: 8
+    max_replicates_lost: 2
 
 # Analysis 6: prediction registered on 2026-11-06, before inferring any network.
 # Do not change: holds if the mean rewiring index of more_rewired < that of
@@ -113,7 +142,8 @@ permutation:
   strata: 10 # bins (deciles) of AveExpr and of degree
   seed: 2026
 
-# Analysis 4: GO over-representation of the "rewired only" genes (clusterProfiler)
+# GO over-representation of each CT module (clusterProfiler); the module is
+# labelled with its most significant term
 go:
   ontology: BP # GO Biological Process
   min_size: 10 # GO terms with 10 to 500 genes in the universe
@@ -131,6 +161,35 @@ hubs:
 # Decision: only these genes. The 33 previously known loci (APOE, BIN1, CLU,
 # TREM2...) are not in that table and are not included.
 risk_genes: config/ad_risk_genes.tsv
+
+# Human transcription factors: Lambert et al. (2018), Cell 172:650-665, database
+# v1.01 (humantfs.ccbr.utoronto.ca). Rule download_tfs saves it with this md5;
+# the regulators of Figure 3 are the genes with "Is TF?" == "Yes" (1,639).
+tfs:
+  url: http://humantfs.ccbr.utoronto.ca/download/v_1.01/DatabaseExtract_v_1.01.csv
+  md5: 5fa3ea81fe1cd8fa5deb36b5bb5b43ff
+  file: resources/tfs/Lambert2018_DatabaseExtract_v_1.01.csv
+
+# Figure 3: transcription factors (TF) of the rewiring.
+#   Regulon of a TF = its neighbours in the CT_all network of the region
+#   (matched design); mode = Spearman rho TF-target in the CT samples,
+#   likelihood = MI / largest MI of the TF.
+#   msVIPER: AD vs CT signature of all samples of the region; null = the same
+#   signature with sample labels shuffled.
+regulators:
+  min_regulon: 25 # TFs with >= 25 targets
+  n_perm: 1000 # label permutations of the msVIPER null
+  seed: 2026
+  max_adj_p: 0.05 # TF with changed activity: BH-adjusted p < 0.05 (within region)
+  # Activity of each AD sample vs disease severity, within AD (Spearman).
+  # Clinical variables are per donor: joined by individualID.
+  clinical:
+    ROSMAP:
+      file: resources/metadata/RNAseq_Harmonization_ROSMAP_combined_metadata.csv
+      variables: {MMSE: cts_mmse30_lv, Braak: braaksc} # MMSE at the last visit
+    Mayo:
+      file: resources/metadata/RNAseq_Harmonization_Mayo_combined_metadata.csv
+      variables: {Braak: Braak}
 
 # ARACNe-AP (https://github.com/califano-lab/ARACNe-AP)
 # Rule install_aracne downloads this commit and builds the jar with `ant main`

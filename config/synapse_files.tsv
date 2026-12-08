@@ -7,3 +7,5 @@ syn26967460	metadata	ROSMAP_Configuration_file.yml	sageseqr model configuration 
 syn27024973	metadata	Mayo_Configuration_file.yml	sageseqr model configuration used for Mayo
 syn26967457	DE	ROSMAP_Differential_Expression_(diagnosis).tsv	ROSMAP DE results, AD vs control
 syn27024969	DE	Mayo_Differential_Expression_(diagnosis).tsv	Mayo DE results, AD vs control
+syn27034471	metadata	RNAseq_Harmonization_ROSMAP_combined_metadata.csv	ROSMAP clinical, biospecimen and assay metadata per specimen (Braak, CERAD, cognition)
+syn27000373	metadata	RNAseq_Harmonization_Mayo_combined_metadata.csv	Mayo clinical, biospecimen and assay metadata per specimen (Braak, Thal)
