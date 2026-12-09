@@ -121,7 +121,7 @@
 \textbf{Availability and implementation:} Code is available at \url{https://github.com/paulinapglz99/}. 
 }
 
-\keywords{Alzheimer's disease, Co-expression networks, network rewiring, hub genes, cerebellum}
+\keywords{Alzheimer's disease, Co-expression networks, network rewiring}
 
 \maketitle
 
@@ -134,11 +134,12 @@
 
 \section{Introduction}
 
-Alzheimer's disease (AD) is a progressive neurodegenerative disorder and the leading cause of dementia worldwide \citep{safiri_alzheimers_2024}. Its neuropathological hallmarks, extracellular A$\beta$ plaques and intraneuronal neurofibrillary tangles of hyperphosphorylated tau, follow distinct spatial sequences across the brain: A$\beta$ deposits spread from neocortical to subcortical and cerebellar regions (Thal phases 1--5) \citep{thal_phases_2002}, while tau pathology progresses from medial temporal to neocortical areas (Braak stages I--VI) \citep{braak_staging_2006, serrano-pozo_neuropathological_2011}. Studies in neuroimaging have reported that A$\beta$ initially accumulates in the medial orbitofrontal and parietal cortices, whereas tau deposition begins in temporal and limbic regions \citep{jack_longitudinal_2018}. This defines a regional hierarchy of selective vulnerability to AD pathology.\\
+Alzheimer's disease (AD) is a progressive neurodegenerative disorder and the leading cause of dementia worldwide \citep{safiri_alzheimers_2024}. Its neuropathological hallmarks, extracellular A$\beta$ plaques and intraneuronal neurofibrillary tangles of hyperphosphorylated tau, follow distinct spatial sequences across the brain: A$\beta$ deposits begin in the neocortex and then reach allocortical regions, subcortical nuclei including the striatum (phase 3), the brainstem and finally the cerebellum (Thal phases 1--5) \citep{thal_phases_2002}, while tau pathology progresses from the transentorhinal region to limbic and neocortical areas (Braak stages I--VI) \citep{braak_staging_2006, serrano-pozo_neuropathological_2011}. Studies in neuroimaging have reported that A$\beta$ initially accumulates in the medial orbitofrontal and parietal cortices, whereas tau deposition begins in temporal and limbic regions \citep{jack_longitudinal_2018}. This defines a regional hierarchy of selective vulnerability to AD pathology.
 
-Analyses across different brain regions have revealed that the spatial progression of the disease is mirrored by region-specific transcriptomic changes \citep{ferrari_map_2024}, but the mechanisms driving these spatially distinct alterations remain elusive. In this context, gene co-expression networks (GCNs) capture coordinated gene interactions underlying disease processes \citep{van_dam_gene_2017}. Previous GCN analyses demonstrate that the transcriptomic organization of brain regions is restructured in AD, enabling the identification of functional modules and interactions associated with disease progression \citep{ray_analysis_2010}. However, whether AD reorganizes co-expression networks to the same extent at the global, modular and gene levels, and whether this reorganization differs between regions, remains unclear. \\
 
-To investigate these region-specific molecular changes in AD, we constructed GCNs from bulk RNA-sequencing data from postmortem human brain tissue using mutual information (MI), which captures both linear and nonlinear gene-gene relationships \citep{margolin_aracne_2006}. We performed this analysis across five brain regions, the dorsolateral prefrontal cortex (DLPFC), the head of the caudate nucleus (HCN), the posterior cingulate cortex (PCC), the temporal cortex (TC), and the cerebellum (CRB) in subjects with AD pathology and controls (CT) representing normal aging. We integrated global, mesoscopic, and local network organization. We asked whether co-expression rewiring follows the regional vulnerability to AD pathology, with early-affected regions showing the greatest reorganization.
+Analyses across different brain regions have revealed that the spatial progression of the disease is mirrored by region-specific transcriptomic changes \citep{ferrari_map_2024}, but the mechanisms driving these spatially distinct alterations remain elusive. In this context, gene co-expression networks (GCNs) capture coordinated gene interactions underlying disease processes \citep{van_dam_gene_2017}. Previous GCN analyses demonstrate that the transcriptomic organization of brain regions is restructured in AD, enabling the identification of functional modules and interactions associated with disease progression \citep{ray_analysis_2010}. However, whether AD reorganizes co-expression networks to the same extent at the global, modular and gene levels, and whether this reorganization differs between regions, remains unclear. 
+
+To investigate these region-specific molecular changes in AD, we constructed GCNs from bulk RNA-sequencing data from postmortem human brain tissue using mutual information (MI), which captures both linear and nonlinear gene-gene relationships \citep{margolin_aracne_2006}. We performed this analysis across five brain regions, the dorsolateral prefrontal cortex (DLPFC), the head of the caudate nucleus (HCN), the posterior cingulate cortex (PCC), the temporal cortex (TCX), and the cerebellum (CBE) in subjects with AD pathology and controls (CT) representing normal aging. We integrated global, mesoscopic, and local network organization. We asked whether co-expression rewiring follows the regional vulnerability to AD pathology, with early-affected regions showing the greatest reorganization.
 
 We show that:
 
@@ -146,7 +147,7 @@ We show that:
 
 \subsection{AD rewires co-expression networks in the three ROSMAP regions, most in the caudate nucleus}
 
-In every region the AD group was larger than the CT group. In ROSMAP, AD donors were more often women, older and APOE~$\varepsilon$4 carriers  than controls. In Mayo, both groups had similar ages, but APOE~$\varepsilon$4 carriers were more frequent among AD donors (52\% vs 12--14\%; Supplementary Fig.~S1a--f). 
+In every region the AD group was larger than the CT group. In ROSMAP, AD donors were more often women, older and APOE~$\varepsilon$4 carriers than controls. In Mayo, both groups had similar ages, but APOE~$\varepsilon$4 carriers were more frequent among AD donors (52\% vs 12--14\%; Supplementary Fig.~S1a--f). 
 
 Networks inferred from disjoint halves of the same group shared few edges (Supplementary Fig.~S2a). In DLPFC AD, the edge Jaccard index ($J$) between two such networks was 0.032 with 60 donors per network and 0.081 with 140. $J$ increased linearly with the number of donors ($6.1 \times 10^{-4}$ per donor), and the other groups followed almost the same line, so raw $J(\mathrm{AD}, \mathrm{CT})$ values cannot be compared between regions with different numbers of donors. We corrected for this by dividing each $J(\mathrm{AD}, \mathrm{CT})$ by the overlap expected between two networks of the same group at the same $n$, $J_{\mathrm{ref}}(n)$ (Methods). In the resulting rewiring index, 1 means that AD and CT networks are as similar as two networks of the same group, and values below 1 indicate rewiring.
 
@@ -158,16 +159,16 @@ In Mayo, the groups were too small to estimate a reference, so TCX and CBE were 
 
 \subsection{AD changes the structure of the networks, not only individual edges}
 
-Beyond single edges, AD networks differed from CT networks in which genes were hubs and in how genes grouped into communities (Fig.~\ref{fig:figure1-rewiring}d). The Spearman correlation of gene degree between AD and CT networks ranged from 0.65 (TCX) to 0.72 (DLPFC), and the NMI of gene modules from 0.20 (TCX, CBE) to 0.30 (DLPFC). As with the rewiring index, DLPFC kept its structure best, and HCN, TCX and CBE changed it most.
+Beyond single edges, AD networks differed from CT networks in which genes were hubs and in how genes grouped into communities (Fig.~\ref{fig:figure1-rewiring}d). The Spearman correlation of gene degree between AD and CT networks ranged from 0.65 (TCX) to 0.72 (DLPFC), and the NMI of Leiden communities from 0.20 (TCX, CBE) to 0.30 (DLPFC). As with the rewiring index, DLPFC kept its structure best, and HCN, TCX and CBE changed it most.
 
-In ROSMAP, these differences were not driven by differences in the number of edges andAD and CT networks had similar mean degrees (Fig.~\ref{fig:figure1-rewiring}e). AD networks were sparser than CT in TCX (20.7 vs 28.2) and denser in CBE (27.3 vs 20.7) (Fig.~\ref{fig:figure1-rewiring}f), which adds to the caution needed when comparing these two regions.
+In ROSMAP, AD and CT networks had similar mean degrees, so these differences were not driven by the number of edges (Fig. 1e). In Mayo, by contrast, AD networks were sparser than CT in TCX (20.7 vs 28.2) and denser in CBE (27.3 vs 20.7) (Fig.~\ref{fig:figure1-rewiring}f), which adds to the caution needed when comparing these two regions.
 
 \begin{figure*}[tp]
   \centering
   \includegraphics[width=0.8\linewidth]{oup-authoring-template/plots/figure1.pdf}
 \caption{\textbf{Alzheimer's disease rewires gene co-expression networks in a region-specific manner.}
 \textbf{a}, Brain regions studied. Left, medial view; right, lateral view. Colours identify regions in all panels. \textbf{b}, Rewiring index in ROSMAP. Dashed line, no rewiring. \textbf{c}, Edge Jaccard index $J(\mathrm{AD}, \mathrm{CT})$ in Mayo, where no reference could be estimated. $P$, two-sided Wilcoxon rank-sum test. In \textbf{b} and \textbf{c}, lower values indicate more rewiring, regions are ordered by mean and black bars show s.d. \textbf{d}, Similarity of network structure between each AD network and the CT network of its region, over genes with edges in both: Spearman correlation of gene degree ($x$) and NMI of Leiden communities ($y$). Small dots, AD subsamples; large dot, mean; ellipse, 68\% normal ellipse. Lower values indicate larger changes in hubs and modules. \textbf{e}, \textbf{f}, Mean degree of the CT network and of the AD networks (small dots, subsamples; large dot, mean) in ROSMAP (\textbf{e}) and Mayo (\textbf{f}); arrows go from CT to the AD mean. Long arrows indicate density differences between AD and CT, under which $J$ must be read with care.
-\textbf{g}, Overlap of robust rewired genes (top 10\% by adjusted rewiring in at least 8 of 10 AD subsamples) between regions. Diagonal, robust rewired genes per region; lower triangle, shared genes, coloured by the odds ratio of Fisher's exact test over genes analysed in both regions (odds ratios below 1 in white); asterisk, $q < 0.05$ (Benjamini--Hochberg across the 10 pairs). Rewiring was adjusted for gene-level noise in ROSMAP but not in Mayo.}
+\textbf{g}, Overlap of robust rewired genes (top 10\% by adjusted rewiring in at least 8 of 10 AD subsamples) between regions. Diagonal, robust rewired genes per region; lower triangle, shared genes, coloured by the odds ratio of Fisher's exact test over genes analysed in both regions (odds ratios below 1 in white); asterisk, $q < 0.05$ (Benjamini--Hochberg (BH) across the 10 pairs). Rewiring was adjusted for gene-level noise in ROSMAP but not in Mayo.}
   \label{fig:figure1-rewiring} 
   {\small Alt text: Seven-panel figure on Alzheimer's disease rewiring of gene co-expression networks across five brain regions. a, brain diagrams marking the regions. b, c, dot plots of network similarity between AD and control in ROSMAP and Mayo. d, scatter plot of hub and module similarity. e, f, arrow plots of mean network degree. g, triangular heatmap of rewired genes shared between regions.\par}
 \end{figure*}
@@ -195,11 +196,10 @@ The transcript of the gene \textit{Solute Carrier Family 5 Member 3}, \textit{SL
 \begin{figure*}[tp]
   \centering
   \includegraphics[width=0.8\linewidth]{oup-authoring-template/plots/figure2.pdf}
-\caption{\textbf{AD rewiring changes the neighbours of genes within gene modules}
+\caption{\textbf{AD rewiring changes the neighbours of genes within gene modules.}
   \textbf{a}, Genes robustly rewired (top 10\% by noise-adjusted rewiring in $\geq 8$ of 10 $n$-matched AD replicates) in at least three of the five regions. Dot: DE in that region. \textbf{b}, Gene modules (with $\geq 50$ genes) of each control network, each labelled with its most significant GO BP term. $\dagger$ marks a top term with BH-adjusted $p \geq 0.05$. Tile colour is the cohesion of the module in AD relative to chance: the observed transfer of the module from the control to the AD networks, divided by the transfer expected for its size between two disjoint AD networks of the same $n$. A value of 1 means that the module holds together in AD as well as between two samples of the same group. Point size is the odds ratio of rewired genes in the module; filled points have BH-adjusted $q < 0.05$.
   \textbf{c}, Percentage of DE genes among rewired genes (top 10\%; coloured) and the percentage expected for genes of the same expression and degree (open); asterisk, q < 0.05 (permutation test as in b). Faded, Mayo regions.
-  \textbf{d}, Neighbours of \textit{SLC5A3} in HCN, the region with the most rewiring, coloured by the control-network module of each neighbour.
-  Lost: neighbour in the control network that is present in $\leq 2$ of the 10 AD networks. Gained: absent from the control network and present in $\geq 8$ of 10. \textbf{e}, Number of neighbours of SLC5A3 lost, kept and gained in AD in each region.}
+  \textbf{d}, Neighbours of \textit{SLC5A3} in HCN, the region with the most rewiring. \textbf{e}, Number of neighbours of SLC5A3 lost, kept and gained in AD in each region.}
   \label{fig:figure2-rewiring} 
   {\small Alt text: Five-panel figure on how AD changes the neighbours of genes within co-expression modules. a, matrix of genes rewired in at least three brain regions, with dots marking differential expression. b, tile chart of gene modules in each region, coloured by module cohesion, with points sized by enrichment of rewired genes. c, chart comparing the observed and expected percentage of differentially expressed genes among rewired genes in each region. d, network diagram of the neighbours of the gene SLC5A3 in the caudate nucleus, coloured by module. e, bar chart of neighbours of SLC5A3 lost, kept and gained in each region.\par} 
 \end{figure*}
@@ -209,15 +209,79 @@ The transcript of the gene \textit{Solute Carrier Family 5 Member 3}, \textit{SL
 Finally, we asked whether rewiring is driven by transcription factors (TFs) (Supplementary Fig.~S4). TFs were not over-represented among rewired genes in any region (odds ratios 1.10--1.25; $q \geq 0.19$; Supplementary Fig.~S4a). No TF changed the activity of its regulon (its neighbours in the CT network) between AD and CT ($q \geq 0.18$; Supplementary Fig.~S4c), and the activity change of each TF closely followed the change in its own expression (Spearman $\rho = 0.84$; Supplementary Fig.~S4b). Within AD donors, TF activity was associated with disease severity only in DLPFC (262 TFs with MMSE and 34 with Braak stage at $q < 0.05$) and for a single TF in PCC, and these associations were weak ($|\rho| \leq 0.25$ in DLPFC; Supplementary Fig.~S4d,e).
 
 % ----------- DISCUSSION -----------
+
 \section{Discussion}
 
+AD rewired co-expression networks in the three ROSMAP regions, and HCN, a subcortical region, was the most rewired, followed by PCC and DLPFC. This order does not follow the spread of AD pathology, which reaches the caudate nucleus late \citep{thal_phases_2002, braak_staging_2006}, so rewiring does not simply reflect how early a region is affected by the proteinopathy. The phenotype we compared helps to explain this. AD and CT donors followed the AMP-AD harmonized definition of late-onset AD, which requires both neuropathological and clinical evidence. In ROSMAP, AD donors had Braak stage IV or higher, a CERAD score of definite or probable AD and a clinical diagnosis of AD with no other cause, whereas CT donors had Braak stage III or lower, a CERAD score of possible or no AD and no cognitive impairment. Our AD donors were therefore late-stage cases (Braak V--VI in 63--66\% per region), and our controls were not free of pathology: about half had Braak stage III, and 20--26\% had a CERAD score of possible AD. The comparison does not capture when each region was affected, but how far it had moved from cognitively normal ageing at death. In regions reached early, controls may already carry part of the pathology: non-demented individuals with AD-related changes span A$\beta$ phases 1--3, whereas demented AD cases are in phases 3--5 \citep{thal_phases_2002}. The caudate, reached later, would then go from little or no pathology in controls to both A$\beta$ and tau in AD, a wider contrast than in the cortex.
+
+The change in HCN was not a loss of connectivity: AD and CT networks had similar mean degrees (26.6 vs 27.5), no module lost more cohesion than expected between two networks of the same group, and most rewired genes were not DE. Genes changed their partners within modules that persisted, which points to a redistribution of co-expression rather than a disconnection. These changes concentrated in modules of synaptic transmission and myelination. In a multimodal atlas of the HCN, pTau burden was associated with more astrocytes and microglia, the latter distinct from the disease-associated types described in cortex, and fewer oligodendrocytes, with little neuronal loss; these changes followed pTau rather than A$\beta$ \citep{kana2025}. In the prefrontal cortex, by contrast, the proportions of most major cell types change little with AD pathology, except for an increase in microglia \citep{mathys2023}. Such region-specific cellular responses may contribute to the rewiring of HCN through changes in cell composition, cell state or regulation within cells, which bulk data cannot separate. Composition is unlikely to be the whole explanation, however: in the Mount Sinai Brain Bank cohort, co-expression rewiring between regions was detected after correcting for cell composition, was mostly not driven by DE genes, and was largest in the parahippocampal gyrus, consistent with its known vulnerability \citep{mitra2024}. The difference between HCN and PCC was small (rewiring index 0.84 vs 0.87) and, for PCC, sensitive to the slope used to extrapolate the reference. Our data therefore support that the caudate rewires at least as much as the cortical regions, and more than DLPFC, rather than that it is the region most affected by AD.
+
+**2. El rewiring no sigue la vulnerabilidad regional esperada (TCX vs CBE).**
+- **Qué salió:** TCX, que se afecta temprano, no está más recableado que CBE, que se preserva.
+- **Ángulos:**
+  - el cerebelo puede estar menos "preservado" a nivel transcriptómico de lo que sugiere la patología;
+  - en tejido muy dañado, la pérdida neuronal podría homogeneizar la co-expresión.
+- **Advertencias obligatorias:** casi toda la diferencia de J se explica por n (0.0018 de 0.0023), y en Mayo las densidades de AD y CT difieren mucho.
+
+
+
+
+
+**3. El tamaño de muestra sesga las comparaciones de redes.**
+- **Qué salió:** J sube en línea recta con n, y la J cruda haría parecer a DLPFC menos recableado solo por tener más donantes.
+- **Por qué importa:** es una aportación metodológica. Los estudios que comparan redes entre regiones o cohortes con distinto n deberían normalizar contra una referencia.
+- **Límites a discutir:** la pendiente común es un supuesto, y Mayo no tiene referencia.
+
+**4. AD cambia la estructura además de los enlaces.**
+- **Qué salió:** baja la correlación del grado (los hubs cambian) y baja la NMI de las comunidades, y es peor en HCN, TCX y CBE.
+- **Ángulo:** la reorganización no son enlaces sueltos, sino un cambio en qué genes ocupan posiciones centrales.
+
+**5. Un núcleo de genes se recablea en varias regiones de ROSMAP.**
+- **Qué salió:** el solapamiento entre regiones de ROSMAP tiene OR de 2.2 a 3.9, con un núcleo de 27 genes, entre ellos los reguladores YY1, NR3C1 y RERE.
+- **Ángulos:**
+  - **NR3C1:** es el receptor de glucocorticoides, ligado a estrés y AD.
+  - **YY1:** está ligado a la regulación de BACE1.
+- **Advertencia:** las regiones de ROSMAP comparten donantes, así que parte del solapamiento puede venir de los individuos. Que Mayo no se solape con ROSMAP puede deberse a la cohorte o a que Mayo no tiene corrección por ruido.
+
+**6. Los módulos se mantienen y los genes cambian de vecinos dentro de ellos.**
+- **Qué salió:** ningún módulo pierde cohesión más que por azar.
+- **Ángulo:** discute contra la idea común de "módulos perdidos o ganados" en AD (Zhang et al., 2013, entre otros). La arquitectura modular se conserva, y la reorganización ocurre a escala de gen.
+
+**7. El rewiring se concentra en sinapsis, mielina y metabolismo energético.**
+- **Qué salió:** hay más genes recableados en módulos de transmisión sináptica (HCN), mielinización (PCC, HCN), catabolismo (DLPFC) y fosforilación oxidativa (PCC). Hay menos en traducción.
+- **Ángulo:** esos son procesos centrales en AD: pérdida sináptica, daño de oligodendrocitos y mielina, y falla mitocondrial. La red los señala sin que sus genes cambien de nivel de expresión.
+
+**8. La mayoría de los genes recableados no son DE.**
+- **Qué salió:** más del 90% de los recableados no son DE, aunque el solapamiento es mayor que el esperado por azar (OR 1.25–1.96).
+- **Ángulo:** es el mensaje central de complementariedad. Las redes detectan cambios de coordinación invisibles al DE, y esa coordinación puede alterarse antes o independientemente de los cambios de nivel.
+- **Cuidado al escribirlo:** sin la corrección por ruido, el resultado salía al revés ("los recableados no son DE"). Vale discutir que la inestabilidad de los genes es un confusor serio en el rewiring por gen.
+
+**9. SLC5A3 deja su módulo y se conecta a otro.**
+- **Qué salió:** es el transportador de mio-inositol, está recableado y es DE en cuatro regiones. Pierde vecinos de "chromosome organization" y gana vecinos de metabolismo de tRNA.
+- **Ángulo:** el mio-inositol está elevado en AD en espectroscopía por resonancia magnética (MRS), donde se usa como marcador glial. SLC5A3 también está ligado a síndrome de Down y AD. Es un buen ejemplo de que un gen puede cambiar de programa aunque los módulos se mantengan.
+
+**10. Los factores de transcripción no explican el rewiring.**
+- **Qué salió:** los TF no están enriquecidos entre los recableados, ninguno cambia la actividad de su regulón, y la actividad de cada TF sigue su propia expresión (ρ = 0.84).
+- **Ángulos:**
+  - el rewiring no parece venir de reguladores maestros. Las alternativas son cambios en composición celular, regulación postranscripcional o efectos distribuidos;
+  - la asociación con la gravedad aparece solo en DLPFC y es débil (|ρ| ≤ 0.25).
+
+## Limitaciones para la discusión
+
+- **Tejido bulk:** el rewiring puede reflejar cambios de proporciones celulares más que regulación dentro de las células. Es la crítica principal, y se podría abordar con deconvolución.
+- **Cohortes:** la comparación entre ROSMAP y Mayo está confundida con el protocolo y el RIN.
+- **Pocos donantes en Mayo:** no hay referencia, ni corrección por ruido, ni índice.
+- **Extrapolación de J_ref** en HCN y PCC.
+- **Donantes compartidos** entre las regiones de ROSMAP.
+- **Diseño transversal:** son tejidos post mortem, así que no se puede saber si el rewiring es causa o consecuencia.
+- **Grupos AD más viejos** en ROSMAP: los datos están residualizados por edad, pero queda edad residual.
 
 % ----------- METHODS -----------
 \section{Methods}
 
 \subsection{Data Acquisition and Network inference}
 
-Residualized RNA-seq counts, covariates and differential expression results were obtained from the AMP-AD RNA-seq Harmonization Study (Synapse syn26720676) for ROSMAP \citep{bennet2018}: DLPFC, PCC and HCN (labelled "ACC" in the harmonized covariates; syn27034471), and for Mayo \citep{allen2016}, TCX and CBE. Counts were previously residualized by the sageseqr pipeline for sex, age at death, post-mortem interval, RNA integrity number (RIN), sequencing metrics, batch and individual, keeping the effect of diagnosis within each region. AD and CT diagnoses were taken from the harmonized metadata; other categories were excluded. For donors with two samples of the same region, the sample with the highest RIN was kept. Networks were inferred with ARACNe-AP \citep{aracneap} using every gene as a candidate regulator, a mutual information threshold at $P = 10^{-8}$ and 100 bootstraps consolidated at $P < 0.05$. Edges were treated as undirected and unweighted. All networks used the same parameters and genes.
+AD and CT followed the AMP-AD harmonized definition of late-onset AD: in ROSMAP, AD donors had Braak stage ≥ IV, a CERAD score of definite or probable AD and a clinical diagnosis of AD with no other cause (cogdx = 4), and CT donors had Braak stage ≤ III, a CERAD score of possible or no AD and no cognitive impairment (cogdx = 1); in Mayo, groups were defined by Braak stage (≥ IV vs ≤ III). Residualized RNA-seq counts, covariates and differential expression results were obtained from the AMP-AD RNA-seq Harmonization Study (Synapse syn26720676) for ROSMAP \citep{bennet2018}: DLPFC, PCC and HCN (labelled "ACC" in the harmonized covariates; syn27034471), and for Mayo \citep{allen2016}, TCX and CBE. Counts were previously residualized by the sageseqr pipeline for sex, age at death, post-mortem interval, RNA integrity number (RIN), sequencing metrics, batch and individual, keeping the effect of diagnosis within each region. AD and CT diagnoses were taken from the harmonized metadata; other categories were excluded. For donors with two samples of the same region, the sample with the highest RIN was kept. Networks were inferred with ARACNe-AP \citep{aracneap} using every gene as a candidate regulator, a mutual information threshold at $P = 10^{-8}$ and 100 bootstraps consolidated at $P < 0.05$. Edges were treated as undirected and unweighted. All networks used the same parameters and genes.
 
 \subsection{Comparing AD and control networks}
 
@@ -243,7 +307,7 @@ Two choices could affect the order of regions. First, regions were compared at d
 
 The neighbours of a gene are the genes it shares an edge with, whose expression varies with its own, and a gene is rewired when its neighbours change between AD and CT. To find which genes change neighbours, we measured rewiring per gene. The change of neighbours was $1 -$ the Jaccard index between its neighbours in an AD network and in the CT network (0, same neighbours; 1, none in common), averaged over the ten AD networks. Genes with fewer than five neighbours in both AD (mean) and CT were excluded.
 
-Genes also change neighbours between two networks of the same group, and the change depends on degree and expression. Within each region, we therefore regressed the change of neighbours on gene noise (the change between the disjoint AD halves: DLPFC $n = 140$, HCN 85, PCC 75; mean of five pairs), log mean degree and mean expression (AveExpr); the residual was the adjusted rewiring. Mayo models had no noise term. Rewired genes were the top 10\% by adjusted rewiring, and robust rewired genes were in the top 10\% in at least eight of the ten AD networks analysed separately. Overlap of robust rewired genes between regions was tested with Fisher's exact test (Benjamini--Hochberg across the ten pairs).
+Genes also change neighbours between two networks of the same group, and the change depends on degree and expression. Within each region, we therefore regressed the change of neighbours on gene noise (the change between the disjoint AD halves: DLPFC $n = 140$, HCN 85, PCC 75; mean of five pairs), log mean degree and mean expression (AveExpr); the residual was the adjusted rewiring. Mayo models had no noise term. Rewired genes were the top 10\% by adjusted rewiring, and robust rewired genes were in the top 10\% in at least eight of the ten AD networks analysed separately. Overlap of robust rewired genes between regions was tested with Fisher's exact test (BH across the ten pairs).
 
 To test whether rewired genes are those that change their expression level in AD, we compared them with differentially expressed (DE) genes from the harmonized results (one AD vs CT comparison per region): adjusted $P < 0.05$ and fold change $> 1.2$ in either direction. As expression and degree affect both rewiring and DE, DE labels were shuffled 1,000 times within strata of mean expression deciles crossed with mean degree deciles (two-sided $P$; odds ratio as effect size; BH across regions). This stratified test was also used for modules and transcription factors. Results were checked with the top 5\% and 20\% as rewired genes, and with each AD network alone.
 
@@ -257,7 +321,7 @@ As a single-gene example, the neighbours of \textit{SLC5A3}, robustly rewired in
 
 \subsection{Transcription factor activity}
 
-Over-representation of the 1,639 human transcription factors (TFs) of \citet{lambert2018} among rewired genes was tested with the stratified permutation test. The regulon of each TF was its CT neighbours (mode, Spearman correlation in CT samples; weight, edge mutual information relative to the TF maximum); TFs with $\geq 25$ targets were analysed. Changes in regulon activity in AD were estimated with msVIPER \citep{alvarez2016} from per-gene $t$ tests of AD vs CT (signed $z$ scores) and 1,000 permutations of sample labels (Benjamini--Hochberg within region). TF activity in each sample was computed with VIPER on expression scaled to CT samples and correlated (Spearman) within AD donors with MMSE at the last visit and Braak stage in ROSMAP, and Braak stage in Mayo (BH within region and variable).
+Over-representation of the 1,639 human transcription factors (TFs) of \citet{lambert2018} among rewired genes was tested with the stratified permutation test. The regulon of each TF was its CT neighbours (mode, Spearman correlation in CT samples; weight, edge mutual information relative to the TF maximum); TFs with $\geq 25$ targets were analysed. Changes in regulon activity in AD were estimated with msVIPER \citep{alvarez2016} from per-gene $t$ tests of AD vs CT (signed $z$ scores) and 1,000 permutations of sample labels (BH within region). TF activity in each sample was computed with VIPER on expression scaled to CT samples and correlated (Spearman) within AD donors with MMSE at the last visit and Braak stage in ROSMAP, and Braak stage in Mayo (BH within region and variable).
 
 \section{Conflicts of interest}
 
