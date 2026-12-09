@@ -1,0 +1,142 @@
+% Supplementary material: Figures S1-S4 and the legends of Supplementary Tables S1-S5.
+% Captions follow docs/paper_design.md. Figures are read from plots/, next to this file:
+%   plots/figureS1.pdf ... plots/figureS4.pdf  (copies of results/figures/figureS*/figureS*.pdf)
+% Citations use natbib with docs/references.bib.
+% Compile: pdflatex supplementary && bibtex supplementary && pdflatex supplementary && pdflatex supplementary
+
+\documentclass[11pt]{article}
+
+\usepackage[a4paper, margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float} % [H]: table legends stay in order, before the references
+\usepackage[font=small, labelfont=bf, labelsep=period, justification=justified, singlelinecheck=false]{caption}
+\usepackage{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{plots/}}
+
+% Supplementary numbering: Figure S1, Table S1
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\figurename}{Supplementary Figure}
+\renewcommand{\tablename}{Supplementary Table}
+
+% Region-specific rewiring index and J
+\newcommand{\Jref}{J_{\mathrm{ref}}}
+\newcommand{\AD}{\mathrm{AD}}
+\newcommand{\CT}{\mathrm{CT}}
+
+% Every figure fits the page with its caption
+\newcommand{\suppfig}[2][0.62]{\includegraphics[width=\textwidth, height=#1\textheight, keepaspectratio]{#2}}
+
+% Title of the paper: change it here
+\newcommand{\papertitle}{Region-specific co-expression network rewiring in Alzheimer's disease}
+
+\title{\textbf{Supplementary Material}\\[0.6em]\large \papertitle}
+\author{Alejandra Paulina P\'erez-Gonz\'alez \and Jos\'e Joel Ru\'iz-Hern\'andez \and Danae Alejandra Cortes-Garc\'ia \and Guillermo de Anda-J\'auregui \and Enrique Hern\'andez-Lemus}
+\date{}
+
+% Lists on the first page: short captions, one line each
+\renewcommand{\listfigurename}{Supplementary Figures}
+\renewcommand{\listtablename}{Supplementary Tables}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\listoffigures
+\listoftables
+
+\clearpage
+
+% ---- S1 ----------------------------------------------------------------------
+\begin{figure}[p]
+  \centering
+  \suppfig[0.7]{figureS1.pdf}
+  \caption[Demographics of the AD and control groups]{\textbf{Demographics of the AD and control groups.}
+    For each region and diagnosis: \textbf{a}, number of donors; \textbf{b}, sex; \textbf{c}, age at death (ages of 90 or more are censored as 90+); \textbf{d}, number of APOE~$\varepsilon$4 alleles; \textbf{e}, RNA integrity number (RIN); \textbf{f}, post-mortem interval (PMI). Dots, samples; boxes, median and interquartile range. \textbf{g}, Number of donors with samples in each combination of regions, per cohort. Data from the AMP-AD RNA-seq Harmonization Study (ROSMAP and Mayo); AD and CT as defined in the harmonized metadata. Summary values and tests in Supplementary Table~\ref{tab:demographics}.}
+  \label{fig:demographics}
+\end{figure}
+
+% ---- S2 ----------------------------------------------------------------------
+\begin{figure}[p]
+  \centering
+  \suppfig[0.6]{figureS2.pdf}
+  \caption[Calibration of the reference similarity and robustness of the main results]{\textbf{Calibration of the reference similarity and robustness of the main results.}
+    \textbf{a}, Reference similarity: $J$ between two networks inferred from two disjoint halves of the same group, as a function of the number of samples per network ($n$). Colours, regions; circles, AD; triangle, CT; small dots, 5 replicates; large dots, mean. Lines, fitted model $J = a_{\mathrm{group}} + b\,n$ (least squares, one level per group and a common slope $b$, estimated from DLPFC AD, the only group measured at several $n$); solid over the measured $n$, dotted up to the $n$ at which the line gives $\Jref(n)$ for the rewiring index. A logarithmic model, $a + b \log n$, was rejected by a lack-of-fit test ($P = 10^{-4}$). With the slope of the single-$n$ groups 20\% lower or higher, the rewiring index ranged from 0.82 to 0.86 (HCN) and from 0.82 to 0.91 (PCC).
+    \textbf{b}, Edge Jaccard index between AD and CT networks ($J$, without normalization by $\Jref$) for each region, with AD and CT networks of equal size. Dots, AD subsamples (10 per region); black, mean $\pm$ s.d. The registered prediction (TCX more rewired than CBE) was tested on $J$ with a two-sided Wilcoxon rank-sum test ($P$ shown).
+    \textbf{c}, Rewiring index with AD and CT both subsampled to $n = 90$ donors in the three ROSMAP regions (10 subsamples per region). Dots, subsamples; black, mean $\pm$ s.d. The region order matched that of Fig.~1b in 8 of 10 subsamples (mean Kendall $\tau = 0.87$).
+    \textbf{d}, Odds ratio of rewired $\times$ DE genes when rewired genes are defined as the top 5\%, 10\% or 20\% by adjusted rewiring. Filled points, $q < 0.05$ (Benjamini--Hochberg across regions within each threshold).
+    \textbf{e}, Odds ratio computed from each AD subsample alone (dots; top 10\%), and from the rewiring averaged over the 10 subsamples (diamonds; main analysis, Fig.~2c). Dashed lines, no rewiring (index $= 1$) or no association (odds ratio $= 1$).}
+  \label{fig:calibration}
+\end{figure}
+
+% ---- S3 ----------------------------------------------------------------------
+\begin{figure}[p]
+  \centering
+  \suppfig[0.72]{figureS3.pdf}
+  \caption[Neighbours of \textit{SLC5A3} lost, kept and gained in AD in the other four regions]{\textbf{Neighbours of \textit{SLC5A3} lost, kept and gained in AD in the other four regions.}
+    Ego network of \textit{SLC5A3} in \textbf{a}, DLPFC; \textbf{b}, PCC; \textbf{c}, TCX; and \textbf{d}, CBE, drawn as in Fig.~2d. Lost (left, blue): neighbour in the control network present in at most 2 of the 10 AD networks. Kept (top, grey): in the control network and in at least 8 of 10. Gained (right, red): absent from the control network and present in at least 8 of 10. Lost, kept and gained neighbours: DLPFC 75, 15, 15; PCC 70, 11, 14; TCX 50, 0, 22; CBE 22, 6, 26. Neighbours are grouped and coloured by their module in the control network of that region, labelled with its most significant GO Biological Process term; colours are not comparable between panels. Gene names are not shown; all neighbours are listed in Supplementary Table~\ref{tab:neighbours}.}
+  \label{fig:slc5a3}
+\end{figure}
+
+% ---- S4 ----------------------------------------------------------------------
+\begin{figure}[p]
+  \centering
+  \suppfig[0.58]{figureS4.pdf}
+  \caption[Transcription factors are not over-represented among rewired genes, and no transcription factor changes its regulon activity in AD]{\textbf{Transcription factors are not over-represented among rewired genes, and no transcription factor changes its regulon activity in AD.}
+    \textbf{a}, Fraction of rewired genes (top 10\% by adjusted rewiring) that are transcription factors (TFs; 1,639 human TFs from \citealp{lambert2018}) (filled), compared with the fraction expected when rewired labels are shuffled within deciles of expression $\times$ degree (open). OR, odds ratio; $q$, Benjamini--Hochberg (BH) across regions.
+    \textbf{b}, Change in regulon activity of each TF in AD (msVIPER normalized enrichment score, NES; \citealp{alvarez2016}) against the change in its own expression ($\log_2$ fold change, AD vs control). The regulon of a TF is its set of neighbours in the control network of the region; mode of regulation, Spearman correlation in the control samples. Triangles, TFs differentially expressed in that region; labels, two TFs with the largest $|\mathrm{NES}|$ per region.
+    \textbf{c}, msVIPER NES and $P$ for every TF with at least 25 targets (798, 656, 621, 716 and 574 TFs in DLPFC, HCN, PCC, TCX and CBE). $P$ comes from a null model of 1,000 permutations of the AD and control sample labels. No TF reached $q < 0.05$ (BH within region). Labels, three TFs with the lowest $P$ per region.
+    \textbf{d}, Within AD donors, Spearman correlation between the VIPER activity of each TF in each sample (expression scaled to the control samples) and the disease severity of its donor: Mini-Mental State Examination (MMSE) at the last visit and Braak stage in ROSMAP; Braak stage in Mayo. One dot per TF; red, $q < 0.05$ (BH within region and variable).
+    \textbf{e}, Activity of THYN1, the TF most correlated with MMSE in DLPFC, against MMSE in the AD donors of DLPFC. Line, least-squares fit with 95\% confidence band; $\rho$, Spearman correlation. Full results in Supplementary Table~\ref{tab:tfs}.}
+  \label{fig:tfs}
+\end{figure}
+
+\clearpage
+
+\section*{Legends of the Supplementary Tables}
+
+Supplementary Tables~S1--S5 are provided as a separate spreadsheet file, one sheet per table.
+
+% Legends only: the tables themselves are in the spreadsheet
+\begin{table}[H]
+  \caption[Demographics of the AD and control groups]{\textbf{Demographics of the AD and control groups.}
+    For each cohort, region and diagnosis: number of samples and donors, percentage of women, median age at death, percentage aged 90 or more, percentage of APOE~$\varepsilon$4 carriers, median RIN and median PMI. $P$ values compare AD and CT within each region (sex, age group and number of APOE~$\varepsilon$4 alleles, Fisher's exact test; RIN and PMI, Wilcoxon rank-sum test).}
+  \label{tab:demographics}
+\end{table}
+
+\begin{table}[H]
+  \caption[Gene-level rewiring in each region]{\textbf{Gene-level rewiring in each region.}
+    One row per gene and region (18,859 genes in ROSMAP; 19,332--19,403 in Mayo). Gene identifier and symbol; degree in the CT network and mean degree in the 10 AD networks; change of neighbours ($1 -$ Jaccard index of neighbours, AD vs CT, mean of the 10 AD networks); gene-level noise (change of neighbours between disjoint halves of the AD group; ROSMAP only); adjusted rewiring (residual of change of neighbours on noise, log mean degree and mean expression); rewired (top 10\% by adjusted rewiring); number of AD subsamples in which the gene is in the top 10\%, and robust rewired (at least 8 of 10); differential expression ($\log_2$ fold change, adjusted $P$, DE class).}
+  \label{tab:rewiring}
+\end{table}
+
+\begin{table}[H]
+  \caption[Gene modules of the control networks and their Gene Ontology terms]{\textbf{Gene modules of the control networks and their Gene Ontology terms.}
+    One row per module (Leiden community of the CT network with at least 50 genes): size; most significant GO Biological Process term and its adjusted $P$; cohesion in the CT network and in the AD networks; cohesion relative to chance, its $P$ and $q$ (ROSMAP only); number of rewired genes, expected number, odds ratio and $P$. A second sheet lists every significant GO term of each module (gene ratio, background ratio, $P$, adjusted $P$).}
+  \label{tab:modules}
+\end{table}
+
+\begin{table}[H]
+  \caption[Neighbours of \textit{SLC5A3} in each region]{\textbf{Neighbours of \textit{SLC5A3} in each region.}
+    One row per neighbour of \textit{SLC5A3} in the CT network or in at least one AD network, per region: neighbour gene, class (lost, kept, gained, or unclassified when the edge is present in 3--7 of the 10 AD networks or absent from CT and present in fewer than 8), presence in the CT network, number of the 10 AD networks in which the edge is present, and CT module of the neighbour.}
+  \label{tab:neighbours}
+\end{table}
+
+\begin{table}[H]
+  \caption[Transcription factor analyses]{\textbf{Transcription factor analyses.}
+    Sheet 1, enrichment of TFs among rewired and robust rewired genes per region (odds ratio, permutation $P$, $q$). Sheet 2, msVIPER results per TF and region: regulon size, NES, $P$, $q$, DNA-binding domain, differential expression of the TF and its adjusted rewiring. Sheet 3, Spearman correlation between TF activity and disease severity (MMSE, Braak) within AD donors: $n$, $\rho$, $P$, $q$.}
+  \label{tab:tfs}
+\end{table}
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

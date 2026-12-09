@@ -56,7 +56,7 @@ Do not change the rest: it is the study design (the `prediction` block was regis
    ```
    snakemake networks_matched networks_curve --sdm conda --cores N --resources mem_gb=M --keep-going --rerun-incomplete
    ```
-5. Figure 2 and hubs (they need only the matched networks):
+5. Figure 2 and hubs (exploratory, not in the paper; they need only the matched networks):
    ```
    snakemake networks_vs_de --sdm conda --cores N
    ```
@@ -75,7 +75,7 @@ If a run is interrupted, run `snakemake --unlock` and repeat the same command: S
 
 ![Rule graph of the pipeline](docs/figures/pipeline_rulegraph.png)
 
-Grey: data and subsampling. Dark blue: ARACNe-AP networks. Light blue: rewiring between AD and CT (analyses 1–3 and 6). Green: networks vs differential expression, CT modules and hubs (analyses 4 and 5). The figures and their captions are described in [`docs/paper_design.md`](docs/paper_design.md).
+Grey: data and subsampling. Dark blue: ARACNe-AP networks. Light blue: rewiring between AD and CT (analyses 1–3 and 6). Green: networks vs differential expression, CT modules and hubs (analyses 4 and 5; hubs are exploratory and not in the paper). The figures and their captions are described in [`docs/paper_design.md`](docs/paper_design.md).
 
 To redraw the graph after changing the pipeline: `python workflow/scripts/pipeline_rulegraph.py` (needs Graphviz).
 

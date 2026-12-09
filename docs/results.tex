@@ -1,0 +1,53 @@
+% Results (draft). Numbers from the full run (results/, 2026-12-08).
+% Figure labels follow the manuscript: fig:figure1-rewiring, fig:figure2-rewiring.
+% Supplementary figures are cited as text (Supplementary Fig. S1-S4).
+
+\section{Results}
+
+\subsection{Five brain regions, with AD and control networks of equal size}
+
+We studied five brain regions from two cohorts of the AMP-AD RNA-seq Harmonization Study (Fig.~\ref{fig:figure1-rewiring}a): DLPFC, PCC and the head of the caudate nucleus (HCN) from ROSMAP, and temporal cortex (TCX) and cerebellum (CBE) from Mayo. In every region the AD group was larger than the control (CT) group (Supplementary Fig.~S1a). In ROSMAP, AD donors were more often women (67--73\% vs 53--56\%), older (66--69\% aged 90 or more vs 26--35\%) and APOE~$\varepsilon$4 carriers (38--43\% vs 11\%) than controls. In Mayo, AD and CT donors had similar ages, but AD donors were more often APOE~$\varepsilon$4 carriers (52\% vs 12--14\%) (Supplementary Fig.~S1b--f). Expression was residualized for age, sex and technical covariates before network inference, and every AD network was inferred from a subsample with the same number of donors and the same proportion of women as the CT network of its region.
+
+\subsection{Two networks of the same group share few edges, and more with more donors}
+
+To interpret the similarity between AD and CT networks, we first measured the similarity between two networks inferred from disjoint halves of the same group, which differ only in their donors (Supplementary Fig.~S2a). Even without any biological difference, two such networks shared few edges: in DLPFC AD, the edge Jaccard index $J$ was 0.032 with 60 donors per network and 0.081 with 140. $J$ increased linearly with the number of donors ($6.1 \times 10^{-4}$ per donor), and the lines of the other groups were almost at the same level. Thus, a raw $J$ between AD and CT networks cannot be compared between regions with different numbers of donors. We therefore divided each $J(\mathrm{AD}, \mathrm{CT})$ by the $J$ expected between two networks of the same group at the same $n$, $J_{\mathrm{ref}}(n)$, to obtain a rewiring index: 1 means that AD and CT networks are as similar as two networks of the same group, and values below 1 indicate rewiring.
+
+\subsection{AD rewires co-expression networks in the three ROSMAP regions, most in the caudate nucleus}
+
+The rewiring index was below 1 in the three ROSMAP regions and in all 30 AD subsamples (Fig.~\ref{fig:figure1-rewiring}b). HCN was the most rewired region (index $0.84 \pm 0.02$, mean $\pm$ s.d. of 10 AD subsamples), followed by PCC ($0.87 \pm 0.01$) and DLPFC ($0.89 \pm 0.02$). DLPFC had the highest raw $J$ ($0.073$, vs $0.043$ in HCN and $0.047$ in PCC; Supplementary Fig.~S2b), but this reflected its larger number of donors (141, vs 94 and 99): once normalized, it was the least rewired region. The variation between AD subsamples was small compared with the differences between regions, so the result did not depend on which AD donors were drawn.
+
+The order of regions did not depend on the number of donors. With AD and CT both subsampled to 90 donors in every region, the order HCN $>$ PCC $>$ DLPFC was recovered in 8 of 10 subsamples (mean Kendall's $\tau = 0.87$; Supplementary Fig.~S2c). The index of HCN was also robust to the slope used to extrapolate $J_{\mathrm{ref}}$ (0.82--0.86 with the slope 20\% lower or higher), whereas that of PCC was more sensitive (0.82--0.91), because its reference was extrapolated by more donors.
+
+\subsection{Rewiring in Mayo does not follow the expected regional vulnerability}
+
+In Mayo, the groups were too small to estimate a reference, so TCX and CBE were compared with the direct $J$, which is comparable because their networks have almost the same number of donors (68 and 65). TCX networks were slightly more similar between AD and CT than CBE networks ($J = 0.0433$ vs $0.0410$; Wilcoxon $P = 2.5 \times 10^{-4}$; Fig.~\ref{fig:figure1-rewiring}c). Thus, TCX, affected early in AD, was not more rewired than the relatively spared CBE. This difference should be read with caution: the three additional donors of TCX alone account for $\sim$0.0018 of the 0.0023 difference, and the AD and CT networks of both Mayo regions differed in density (see below).
+
+\subsection{AD changes the structure of the networks, not only individual edges}
+
+Beyond single edges, AD networks differed from CT networks in which genes were hubs and in how genes grouped into communities (Fig.~\ref{fig:figure1-rewiring}d). The Spearman correlation of gene degree between AD and CT networks ranged from 0.65 (TCX) to 0.72 (DLPFC), and the normalized mutual information of Leiden communities from 0.20 (TCX, CBE) to 0.30 (DLPFC). As with the rewiring index, DLPFC kept its structure best, and HCN, TCX and CBE changed it most.
+
+These differences were not driven by differences in the number of edges. In ROSMAP, AD and CT networks had similar mean degrees (DLPFC 31.4 vs 33.1; HCN 26.6 vs 27.5; PCC 27.2 vs 26.0; Fig.~\ref{fig:figure1-rewiring}e). In Mayo, by contrast, AD networks were sparser than CT in TCX (20.7 vs 28.2) and denser in CBE (27.3 vs 20.7) (Fig.~\ref{fig:figure1-rewiring}f), which adds to the caution needed when comparing these two regions.
+
+\subsection{The three ROSMAP regions rewire a shared set of genes}
+
+At the gene level, we measured how much the neighbours of each gene changed between AD and CT, adjusted for degree, expression and, in ROSMAP, for the change expected between two networks of the same group. Between 526 (CBE) and 845 (PCC) genes were robustly rewired, that is, among the top 10\% in at least 8 of the 10 AD subsamples. The three ROSMAP regions rewired the same genes more often than expected (odds ratios 2.2--3.9, $q < 10^{-5}$; Fig.~\ref{fig:figure1-rewiring}g), with DLPFC and PCC sharing the most (87 genes). In contrast, no pair involving a Mayo region overlapped significantly ($q \geq 0.087$). Because ROSMAP regions partly come from the same donors (Supplementary Fig.~S1g), part of this overlap may reflect donor-specific rather than region-shared rewiring.
+
+Twenty-seven genes were robustly rewired in at least three regions (Fig.~\ref{fig:figure2-rewiring}a). Thirteen of them were rewired in all three ROSMAP regions, including the transcriptional regulators \textit{YY1}, \textit{NR3C1} and \textit{RERE}, and two (\textit{SLC5A3} and \textit{JADE2}) also in TCX. Most of these genes (19 of 27) were not differentially expressed (DE) in any region where they were rewired.
+
+\subsection{AD rewires genes within modules that hold together}
+
+We next asked whether AD breaks gene modules apart or rewires genes within them. The CT networks had 9 to 12 modules of at least 50 genes per region, which we labelled with their most significant GO Biological Process term (Fig.~\ref{fig:figure2-rewiring}b). No module of the ROSMAP regions lost (or gained) more cohesion in AD than expected between two networks of the same group (relative cohesion 0.73--1.22; $q \geq 0.74$ for all 31 modules). Thus, AD does not dismantle modules: rewired genes change their neighbours within modules that still exist.
+
+Rewired genes were, however, not evenly spread across modules. They were enriched in modules of synaptic transmission (HCN, odds ratio 2.1), myelination (``ensheathment of neurons''; PCC 2.4, HCN 1.6), small-molecule catabolism (DLPFC 1.7) and oxidative phosphorylation (PCC 1.4), and depleted in modules of cytoplasmic translation (HCN 0.42, DLPFC 0.36) and in the largest PCC module (sensory perception, 0.33) (all $q < 0.05$).
+
+\subsection{Most rewired genes are not differentially expressed}
+
+More than 90\% of the rewired genes of each ROSMAP region were not DE. Rewired genes were nevertheless DE more often than genes of similar expression and degree (Fig.~\ref{fig:figure2-rewiring}c): 5.9\% vs 2.8\% expected in DLPFC (odds ratio 1.74), 6.6\% vs 3.8\% in HCN (1.96) and 7.3\% vs 4.8\% in PCC (1.25), all with $q = 0.0025$. This association held when rewired genes were defined as the top 5\% or 20\% (Supplementary Fig.~S2d) and in each AD subsample separately (odds ratios 1.59--1.84 in DLPFC, 1.68--2.02 in HCN and 1.07--1.25 in PCC; Supplementary Fig.~S2e). In Mayo, where rewiring could not be corrected for gene-level noise, rewired genes were DE slightly less often than expected (TCX 27.9\% vs 31.5\%; CBE 16.7\% vs 18.9\%); we do not interpret these regions. Thus, network rewiring and differential expression overlap partly, but rewiring mostly identifies genes whose expression level does not change.
+
+\subsection{\textit{SLC5A3} changes its neighbours in four regions}
+
+To illustrate what rewiring means for a single gene, we followed the neighbours of \textit{SLC5A3}, one of the two genes robustly rewired in four regions, and DE in all four (Fig.~\ref{fig:figure2-rewiring}d,e). In HCN, \textit{SLC5A3} lost 29 of its 37 CT neighbours, most of them (21) from its own module (``chromosome organization''), kept 6, and gained 21 new neighbours, 10 of them from a module of tRNA metabolism. The same pattern, with many neighbours lost and fewer kept, was seen in the other regions (lost, kept and gained: DLPFC 75, 15, 15; PCC 70, 11, 14; TCX 50, 0, 22; CBE 22, 6, 26; Supplementary Fig.~S3). Thus, while modules hold together as a whole, single genes can leave their module and connect to another.
+
+\subsection{Transcription factors do not explain the rewiring}
+
+Finally, we asked whether rewiring is driven by transcription factors (TFs) (Supplementary Fig.~S4). TFs were not over-represented among rewired genes in any region (odds ratios 1.10--1.25; $q \geq 0.19$; Supplementary Fig.~S4a). No TF changed the activity of its regulon (its neighbours in the CT network) between AD and CT ($q \geq 0.18$; Supplementary Fig.~S4c), and the activity change of each TF closely followed the change in its own expression (Spearman $\rho = 0.84$; Supplementary Fig.~S4b). Within AD donors, TF activity was associated with disease severity only in DLPFC (262 TFs with MMSE and 34 with Braak stage at $q < 0.05$) and for a single TF in PCC, and these associations were weak ($|\rho| \leq 0.25$ in DLPFC; Supplementary Fig.~S4d,e).

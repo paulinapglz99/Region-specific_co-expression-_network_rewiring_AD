@@ -1,4 +1,5 @@
 # Analysis 5: are the hubs that change between AD and CT DE genes? (all regions)
+# EXPLORATORY (2026-12-09): not in the paper. Hubs have no reference of how many change between two networks of the same group, so lost/gained hubs may be sampling noise.
 #   1. PageRank of every gene in each network (undirected, unweighted).
 #      Hub of a network = top `top_pagerank` of the genes of the study
 #      (k = top_pagerank x genes of the DE table, ~190 for 1%).

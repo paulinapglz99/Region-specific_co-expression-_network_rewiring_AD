@@ -42,7 +42,7 @@ Estado al 2026-12-08. Dos figuras principales, cuatro figuras suplementarias y c
 | 5 | ¿Hay genes recableados en varias regiones? | Un núcleo de 27 genes, casi todos en DLPFC, HCN y PCC | 2a |
 | 6 | ¿AD desarma módulos enteros? | No más que el azar. Los genes recableados se concentran en sinapsis, mielina y metabolismo | 2b |
 | 7 | ¿Los recableados son los genes DE? | Más del 90% no son DE, aunque en ROSMAP se solapan con el DE más de lo esperado | 2c |
-| 8 | ¿Qué significa recablearse para un gen? | SLC5A3 pierde casi todos sus vecinos de CT y gana otros, de otro módulo | 2d, S3 |
+| 8 | ¿Qué significa recablearse para un gen? | SLC5A3 pierde casi todos sus vecinos de CT y gana otros, de otro módulo | 2d, 2e, S3 |
 | 9 | ¿Los factores de transcripción dirigen el rewiring? | No: no están enriquecidos entre los recableados y ninguno cambia de actividad | S4 |
 
 ## Figuras principales
@@ -68,19 +68,22 @@ Regla `plot_network_metrics`. El panel a está hecho a mano (`docs/figures/figur
 
 Regla `plot_figure2`. Sale de `results/genes/` (rewiring por gen y pruebas) y `results/modules/` (módulos de CT, GO, cohesión y vecinos de SLC5A3).
 
-**Acomodo:** arriba, a | b sobre c; abajo, a todo lo ancho, d. ROSMAP y Mayo se separan con un espacio entre columnas, sin nombre de cohorte.
+**Acomodo:** arriba, a | b sobre c; abajo, d | e. ROSMAP y Mayo se separan con un espacio entre columnas, sin nombre de cohorte.
 - **a.** Núcleo compartido: genes recableados robustos en ≥ 3 regiones (27), con un punto si son DE.
 - **b.** Módulos de CT: color = cohesión en AD contra el azar; punto = odds ratio de genes recableados en el módulo. Los nombres de más de 48 caracteres se cortan con «…» (completos en la tabla S3).
 - **c.** % de genes DE entre los recableados contra el esperado. Mayo desvanecido: su rewiring no tiene corrección por ruido.
-- **d.** Ego network de SLC5A3 en HCN (izquierda) y cuántos vecinos pierde, conserva y gana en cada región (derecha). SLC5A3 es recableado robusto en 4 regiones; HCN es la región más recableada y ahí pierde y gana en proporciones parecidas (29 y 21).
+- **d.** Ego network de SLC5A3 en HCN.
+- **e.** Cuántos vecinos pierde, conserva y gana SLC5A3 en cada región, sin nombre de cohorte (ROSMAP arriba, Mayo abajo, separados por un espacio).
+
+**Por qué SLC5A3 en HCN:** SLC5A3 es recableado robusto en 4 regiones; HCN es la región más recableada y ahí pierde y gana en proporciones parecidas (29 y 21).
 
 **Resultados clave:**
 - **b.** Ningún módulo pierde ni gana cohesión más que por azar (q ≥ 0.74). Los recableados se concentran en sinapsis (HCN, OR 2.1), mielina (PCC 2.4, HCN 1.6), catabolismo (DLPFC 1.7) y fosforilación oxidativa (PCC 1.4), y faltan en traducción (HCN 0.42, DLPFC 0.36).
 - **c.** DE entre recableados contra esperado: DLPFC 5.9% vs 2.8%, HCN 6.6% vs 3.8%, PCC 7.3% vs 4.8%, todos q < 0.01.
-- **d.** En HCN, SLC5A3 pierde 29 de sus 37 vecinos de CT, casi todos de su propio módulo («chromosome organization»), conserva 6 y gana 21, 10 de ellos del módulo «tRNA metabolic process». Los módulos como conjunto se mantienen, pero un gen puede cambiar de módulo.
+- **d, e.** En HCN, SLC5A3 pierde 29 de sus 37 vecinos de CT, casi todos de su propio módulo («chromosome organization»), conserva 6 y gana 21, 10 de ellos del módulo «tRNA metabolic process». Los módulos como conjunto se mantienen, pero un gen puede cambiar de módulo.
 
 > **Figure 2. AD rewiring changes the neighbours of genes within gene modules that hold together.**
-> **a**, Genes robustly rewired (top 10% by adjusted rewiring in at least 8 of 10 AD subsamples) in at least three regions. Coloured tile, robustly rewired in that region; black dot, also differentially expressed (DE; adjusted P < 0.05 and |fold change| > 1.2). Rewiring of a gene, 1 − Jaccard index between its neighbours in AD and in CT, averaged over the 10 AD networks and adjusted for degree, mean expression and, in ROSMAP, gene-level noise. **b**, Gene modules of the CT network of each region (Leiden communities with at least 50 genes), labelled with their most significant Gene Ontology Biological Process term (dagger, q ≥ 0.05; long terms shortened, full names in Supplementary Table S3). Colour, cohesion of the module in AD relative to chance: cohesion is the fraction of the edges touching module genes that stay within the module; the transfer of cohesion from the CT network to each AD network was compared with the transfer between two disjoint halves of the AD group (5 pairs; 105–112 reference modules per region), adjusted for module size (log-linear fit); 1, as expected by chance; grey, no reference (Mayo). No module differed from chance (Benjamini–Hochberg q ≥ 0.74). Dots, odds ratio of rewired genes (top 10%) in the module; filled, q < 0.05 (1,000 permutations of the rewired labels within deciles of mean expression and degree; Benjamini–Hochberg across modules). ROSMAP and Mayo columns are separated by a gap. **c**, Percentage of DE genes among rewired genes (top 10%; coloured) and the percentage expected for genes of the same expression and degree (open); asterisk, q < 0.05 (permutation test as in **b**). Faded, Mayo regions, whose rewiring is not corrected for gene-level noise. **d**, Neighbours of *SLC5A3* in HCN, the region with the most rewiring, coloured by the CT module of each neighbour. Lost (left, blue): neighbour in the CT network present in at most 2 of the 10 AD networks. Gained (right, red): absent from the CT network and present in at least 8 of 10. Kept (top, grey): in the CT network and in at least 8 of 10. Right, the same counts in every region (Supplementary Fig. S3).
+> **a**, Genes robustly rewired (top 10% by adjusted rewiring in at least 8 of 10 AD subsamples) in at least three regions. Coloured tile, robustly rewired in that region; black dot, also differentially expressed (DE; adjusted P < 0.05 and |fold change| > 1.2). Rewiring of a gene, 1 − Jaccard index between its neighbours in AD and in CT, averaged over the 10 AD networks and adjusted for degree, mean expression and, in ROSMAP, gene-level noise. **b**, Gene modules of the CT network of each region (Leiden communities with at least 50 genes), labelled with their most significant Gene Ontology Biological Process term (dagger, q ≥ 0.05; long terms shortened, full names in Supplementary Table S3). Colour, cohesion of the module in AD relative to chance: cohesion is the fraction of the edges touching module genes that stay within the module; the transfer of cohesion from the CT network to each AD network was compared with the transfer between two disjoint halves of the AD group (5 pairs; 105–112 reference modules per region), adjusted for module size (log-linear fit); 1, as expected by chance; grey, no reference (Mayo). No module differed from chance (Benjamini–Hochberg q ≥ 0.74). Dots, odds ratio of rewired genes (top 10%) in the module; filled, q < 0.05 (1,000 permutations of the rewired labels within deciles of mean expression and degree; Benjamini–Hochberg across modules). ROSMAP and Mayo columns are separated by a gap. **c**, Percentage of DE genes among rewired genes (top 10%; coloured) and the percentage expected for genes of the same expression and degree (open); asterisk, q < 0.05 (permutation test as in **b**). Faded, Mayo regions, whose rewiring is not corrected for gene-level noise. **d**, Neighbours of *SLC5A3* in HCN, the region with the most rewiring, coloured by the CT module of each neighbour. Lost (left, blue): neighbour in the CT network present in at most 2 of the 10 AD networks. Gained (right, red): absent from the CT network and present in at least 8 of 10. Kept (top, grey): in the CT network and in at least 8 of 10. **e**, Number of neighbours of *SLC5A3* lost, kept and gained in AD in each region, with the same definitions and colours as in **d**; ROSMAP regions above, Mayo below. Ego networks of the other regions in Supplementary Fig. S3.
 
 ## Figuras suplementarias
 
@@ -127,7 +130,7 @@ Solo las que sostienen una figura o un número del texto. Los archivos están en
 | S1. Demografía | Figura S1 | `demographics/demographics_table.tsv` |
 | S2. Rewiring por gen | Figuras 1g, 2a, 2c | `genes/rewiring_genes.tsv` |
 | S3. Módulos de CT y sus términos GO | Figura 2b | `modules/modules.tsv`, `modules/{región}_go.tsv` |
-| S4. Vecinos de SLC5A3 | Figuras 2d y S3 | `modules/example_neighbors.tsv` |
+| S4. Vecinos de SLC5A3 | Figuras 2d, 2e y S3 | `modules/example_neighbors.tsv` |
 | S5. Factores de transcripción | Figura S4 | `regulators/regulators.tsv`, `regulators/tf_rewiring.tsv`, `regulators/tf_clinical.tsv` |
 
 > **Supplementary Table S1. Demographics of the AD and control groups.** For each cohort, region and diagnosis: number of samples and donors, percentage of women, median age at death, percentage aged 90 or more, percentage of APOE ε4 carriers, median RIN and median PMI. P values compare AD and CT within each region (sex, age group and number of APOE ε4 alleles, Fisher's exact test; RIN and PMI, Wilcoxon rank-sum test).
@@ -153,7 +156,6 @@ Guía de artwork de OUP:
 
 1. **Revista objetivo:** confirmar los anchos de columna y el número de figuras.
 2. **Tablas S2–S5:** armarlas como hojas de Excel. A la tabla S4 le falta la columna de símbolo del gen (hoy solo tiene el Ensembl ID) y el módulo de CT de cada vecino.
-3. **Hubs:** están calculados (`genes/hubs_*.tsv`) pero no tienen figura ni tabla. Decidir si se mencionan en el texto o se quitan del pipeline.
 
 ## Decisiones tomadas
 
@@ -163,4 +165,5 @@ Guía de artwork de OUP:
 - **Enriquecimiento funcional** solo por módulo de CT (GO BP).
 - **Genes de riesgo de AD:** se quitaron del pipeline (2026-12-08). Con los 55 genes de los 42 loci nuevos de Bellenguez et al. (2022) no había enriquecimiento en ninguna región (q = 1).
 - **Validación con redes simuladas:** prueba interna del código, sin figura.
+- **Hubs: análisis exploratorio** (2026-12-09). Se siguen calculando (regla `hubs`, `genes/hubs_*.tsv`), pero no van en el paper: de ~190 hubs de CT solo 6–19 siguen siendo hubs en AD, y sin una referencia entre redes del mismo grupo esa pérdida puede ser ruido de muestreo. En ROSMAP no se asocian con el DE (q ≥ 0.15). Para rescatarlos haría falta medir cuántos hubs cambian entre las mitades disjuntas.
 - **Sin red consenso ni control de densidad por top-k enlaces:** ningún análisis los usa, y las Figuras 1e–f muestran la densidad.

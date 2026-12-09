@@ -164,7 +164,7 @@ p_de <- ggplot(de, aes(y = region)) +
   theme(strip.text.y = element_blank()) # cohorts: the gap between rows, as in a and b
 
 
-# ---- d. One gene: neighbours lost, kept and gained -------------------------------
+# ---- d, e. One gene: neighbours lost, kept and gained ----------------------------
 
 symbols <- distinct(genes, gene, symbol) |> filter(!is.na(symbol)) |> distinct(gene, .keep_all = TRUE)
 example_gene <- unique(neighbors$gene)
@@ -190,29 +190,29 @@ p_counts <- ggplot(counts, aes(n, region, fill = class)) +
   facet_grid(study ~ ., scales = "free_y", space = "free_y") +
   labs(x = paste(example_symbol, "neighbours"), y = NULL) +
   theme_pub() +
-  theme(strip.text.y = element_text(angle = 0), legend.position = "none") # colours: legend of the ego network
-
-p_example <- (p_ego | p_counts) + plot_layout(widths = c(2.8, 1))
+  theme(strip.text.y = element_blank(), legend.position = "none") # cohorts: the gap between rows; colours: legend of d
 
 
 # ---- Figure ---------------------------------------------------------------------
 
 # wrap_elements(): panel c is not aligned with the long term names of b, so
 # it sits next to its letter and uses the whole width
-# d is wrapped so its two parts share one letter
+# d and e are wrapped so each letter sits at the top-left corner of its panel
 top <- (p_core | (p_modules / wrap_elements(full = p_de + theme(plot.margin = margin(6, 2, 2, 2, "mm"))) +
                     plot_layout(heights = c(4.6, 1)))) +
   plot_layout(widths = c(1.25, 2.6))
-figure <- (top / wrap_elements(full = p_example)) +
+bottom <- (wrap_elements(full = p_ego) | wrap_elements(full = p_counts)) +
+  plot_layout(widths = c(2.8, 1))
+figure <- (top / bottom) +
   plot_layout(heights = c(1.7, 1.3)) +
   plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(size = PUB_TAG_SIZE, face = "bold"))
 
 save_figure(
-  figure, list(a = p_core, b = p_modules, c = p_de, d = p_example),
+  figure, list(a = p_core, b = p_modules, c = p_de, d = p_ego, e = p_counts),
   dir = dirname(snakemake@output[["figure"]]), id = "2", height = FIG_MAX_HEIGHT,
-  panel_width = c(a = 45, b = FIG_WIDTH[["onehalf"]], c = FIG_WIDTH[["single"]], d = FIG_WIDTH[["double"]]),
-  panel_height = c(a = 150, b = 130, c = 50, d = 70)
+  panel_width = c(a = 45, b = FIG_WIDTH[["onehalf"]], c = FIG_WIDTH[["single"]], d = 135, e = 50),
+  panel_height = c(a = 150, b = 130, c = 50, d = 70, e = 50)
 )
 
 

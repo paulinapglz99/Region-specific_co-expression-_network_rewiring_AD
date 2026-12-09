@@ -150,7 +150,7 @@ go:
   max_size: 500
   adj_pvalue: 0.05 # significant term: BH-adjusted p < 0.05
 
-# Hubs (analysis 5)
+# Hubs (analysis 5). EXPLORATORY (2026-12-09): not in the paper. Hubs have no reference of how many change between two networks of the same group, so lost/gained hubs may be sampling noise.
 hubs:
   top_pagerank: 0.01 # hub of a network = top 1% of the genes by PageRank (undirected, unweighted)
   min_replicates: 8 # hub in AD = hub in >= 8 of the 10 AD replicates

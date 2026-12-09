@@ -749,7 +749,8 @@ rule module_summary:
         "scripts/module_summary.R"
 
 
-# Analysis 5: shared, gained and lost hubs, and hub type x DE
+# Analysis 5: shared, gained and lost hubs, and hub type x DE.
+# EXPLORATORY (2026-12-09): not in the paper. Hubs have no reference of how many change between two networks of the same group, so lost/gained hubs may be sampling noise.
 rule hubs:
     input:
         networks=NET_MATCHED,
